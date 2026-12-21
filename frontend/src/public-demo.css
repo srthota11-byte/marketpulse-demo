@@ -1,0 +1,32 @@
+.public-shell { min-height: 100vh; }
+.public-top {
+  min-height: 64px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.public-top button { padding: 0 12px; min-height: 38px; }
+.public-body { max-width: 1160px; margin-inline: auto; padding: 0 clamp(14px, 3vw, 36px); }
+.public-content { display: grid; min-width: 0; gap: 16px; padding-block: 18px 30px; }
+.public-heading h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); }
+.public-guide ol { padding-inline-start: 1.4rem; margin: 0; }
+.public-guide li { padding-block: 13px; border-bottom: 1px solid var(--color-rule); }
+.public-guide li:last-child { border: 0; }
+.public-guide li a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.public-guide li p { margin: 4px 0 0; color: var(--color-muted); }
+.public-category { font-size: 1rem !important; }
+.public-content .lab-card-heading label { color: var(--color-muted); font-size: .8rem; }
+.public-evidence { margin: 0; padding-inline-start: 1.2rem; }
+.public-provenance .lab-meta { margin-bottom: 0; }
+.public-next { justify-self: start; padding-inline: 10px; gap: 8px; }
+.public-cost-control { display: flex; gap: 6px; flex-wrap: wrap; }
+.public-cost-control button { min-width: 55px; }
+.public-cost-control [aria-pressed='true'] { background: var(--color-accent); color: var(--color-accent-ink); }
+@media (max-width: 540px) {
+  .public-content .lab-card-heading { align-items: stretch; flex-direction: column; }
+  .public-content .lab-tabs { font-size: .9rem; }
+}
+.public-shell > .skip:not(:focus) { clip-path: inset(50%); }

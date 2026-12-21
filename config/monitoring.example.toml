@@ -1,0 +1,24 @@
+# Only pilot is cleared for operational acceptance. Other scopes are planning inputs.
+pilot = ["AAPL", "SPY", "MSFT", "NVDA", "AMZN", "QQQ"]
+
+intermediate = [
+  "AAPL", "SPY", "MSFT", "NVDA", "AMZN", "QQQ", "IWM", "META", "GOOG",
+  "JPM", "XOM", "COST", "AMD", "XLK", "XLF",
+]
+
+research34 = [
+  "SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOG",
+  "JPM", "XOM", "COST", "AMD", "TOST", "CAVA", "ROKU", "CROX", "PATH",
+  "RUN", "RIVN", "SOFI", "FIVE", "FUBO", "PLUG", "OPEN", "BBAI", "SOUN",
+  "MVIS", "ARQQ", "LUNR", "KOPN", "XLK", "XLF", "XLE",
+]
+
+# Capacity example. New tickers require dated identity, entitlement and coverage checks.
+capacity50 = [
+  "SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOG",
+  "JPM", "XOM", "COST", "AMD", "TOST", "CAVA", "ROKU", "CROX", "PATH",
+  "RUN", "RIVN", "SOFI", "FIVE", "FUBO", "PLUG", "OPEN", "BBAI", "SOUN",
+  "MVIS", "ARQQ", "LUNR", "KOPN", "XLK", "XLF", "XLE", "DIA", "SMH",
+  "VTI", "V", "MA", "WMT", "ORCL", "CRM", "AVGO", "NFLX", "INTC",
+  "IBM", "ADBE", "CVX", "UNH", "HD",
+]

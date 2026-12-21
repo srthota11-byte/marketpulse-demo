@@ -1,0 +1,8 @@
+database = "local/phase4/application.sqlite3"
+provider = "alpaca"
+feed = "iex"
+rate = 30
+requests = 120
+# Set a non-secret local reference after confirming account-specific acquisition,
+# local storage, retention, and personal statistical research permission.
+permission_reference = ""

@@ -1,0 +1,120 @@
+[project]
+name = "market-anomaly"
+version = "1.1.0rc2"
+description = "Local US equities anomaly research and monitoring"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "exchange-calendars>=4.13,<5",
+    "fastapi>=0.115,<1",
+    "numpy>=2,<3",
+    "plotly>=6,<7",
+    "streamlit>=1.55,<2",
+    "tzdata>=2025.2",
+    "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+ranking = ["lightgbm==4.7.0"]
+
+[project.scripts]
+market-anomaly = "market_anomaly.cli:main"
+marketpulse = "market_anomaly.terminal.__main__:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28,<1",
+    "pytest>=8,<10",
+    "psutil>=7,<8",
+    "ruff>=0.11,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.sdist]
+# The package verification step checks these patterns against the publication allowlist.
+include = [
+    "/.dockerignore",
+    "/.env.example",
+    "/.github/workflows/pages.yml",
+    "/.github/workflows/verify.yml",
+    "/.gitignore",
+    "/.gitleaks.toml",
+    "/Dockerfile",
+    "/LICENSE",
+    "/README.md",
+    "/SECURITY.md",
+    "/config/demo.toml",
+    "/config/discovery.example.toml",
+    "/config/massive.example.toml",
+    "/config/monitoring.example.toml",
+    "/config/operations.example.toml",
+    "/config/providers.toml",
+    "/config/publication-allowlist.txt",
+    "/config/research.toml",
+    "/config/watchlist.toml",
+    "/design.md",
+    "/docs/architecture.md",
+    "/docs/daily-monitoring.md",
+    "/docs/demo-gallery.md",
+    "/docs/demo-walkthrough.md",
+    "/docs/expanded-predictive-research.md",
+    "/docs/historical-strategy-research.md",
+    "/docs/interview-prep.md",
+    "/docs/local-storage.md",
+    "/docs/movement-intelligence.md",
+    "/docs/media/*.png",
+    "/docs/launch/*.md",
+    "/docs/performance.md",
+    "/docs/phase-11-supply-chain.md",
+    "/docs/predictive-signal-research.md",
+    "/docs/phase27.md",
+    "/docs/phase28/*.md",
+    "/docs/phase28b/*.md",
+    "/docs/phase27-resume-evidence.md",
+    "/docs/publication.md",
+    "/docs/resume-bullets.md",
+    "/docs/security-and-licensing.md",
+    "/docs/strategy-lab.md",
+    "/docs/threat-model.md",
+    "/frontend/fixtures/public-demo.json",
+    "/frontend/fixtures/public-demo.sha256",
+    "/frontend/scripts/smoke-public.mjs",
+    "/frontend/src/*.css",
+    "/frontend/src/*.ts",
+    "/frontend/src/*.tsx",
+    "/frontend/public/THIRD_PARTY_NOTICES.txt",
+    "/frontend/*.json",
+    "/frontend/*.ts",
+    "/frontend/*.js",
+    "/frontend/index.html",
+    "/pyproject.toml",
+    "/scripts/benchmark_release.py",
+    "/scripts/benchmark_workbench.py",
+    "/scripts/build_research_demo.py",
+    "/scripts/container_demo.py",
+    "/scripts/public_demo_fixture.py",
+    "/scripts/publication_snapshot.py",
+    "/scripts/smoke_demo.py",
+    "/scripts/smoke_container_http.py",
+    "/scripts/verify_pages_archive.py",
+    "/release/BROWSER-ARCHIVE.sha256",
+    "/release/browser-demo.tar.gz",
+    "/src/market_anomaly/**/*.py",
+    "/tests/**/*.py",
+    "/uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+include = ["/src/market_anomaly/**/*.py"]
+sources = ["src"]

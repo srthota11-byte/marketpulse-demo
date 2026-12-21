@@ -1,0 +1,25 @@
+simple_volume = 2.0
+simple_threshold = 50.0
+
+[features]
+lookback = 16
+short = 4
+seasonal_sessions = 12
+min_seasonal = 6
+epsilon = 0.00000001
+suspect_return = 0.35
+quarantine_suspects = false
+
+[directional]
+threshold = 40.0
+robust_z = 3.5
+relative_volume = 2.0
+liquidity_floor = 25000.0
+max_daily_age_hours = 54.0
+max_intraday_lag_bars = 4.0
+market_explained_fraction = 0.35
+
+[event]
+cooldown_slots = 4
+confirm_switch = 2
+immediate_score = 75.0

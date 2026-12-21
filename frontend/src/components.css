@@ -1,0 +1,209 @@
+/* Shared chart and ledger surfaces. */
+.price-instrument {
+  margin: 0;
+  min-width: 0;
+}
+.plot-caption {
+  padding-inline: var(--space-md);
+  border-block: 1px solid var(--color-rule);
+}
+.plot-caption-bar,
+.plot-readings,
+.plot-legend,
+.plot-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-md);
+  row-gap: var(--space-2xs);
+}
+.plot-caption-bar {
+  padding-top: var(--space-xs);
+  font-size: var(--text-sm);
+}
+.plot-caption-bar > strong {
+  font-weight: 500;
+}
+.plot-time,
+.plot-readings dd {
+  color: var(--color-ink);
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.plot-caption-bar .plot-fit {
+  margin-inline-start: auto;
+}
+.plot-readings {
+  font-size: var(--text-xs);
+  margin: 0;
+  padding-block: var(--space-xs);
+}
+.plot-readings > div {
+  display: flex;
+  gap: var(--space-2xs);
+  align-items: baseline;
+}
+.plot-readings dt,
+.plot-legend,
+.plot-related > span {
+  color: var(--color-muted);
+}
+.plot-readings dd {
+  margin: 0;
+}
+.price-instrument .price-chart {
+  width: 100%;
+  min-width: 0;
+  height: 300px;
+  background: var(--color-paper-3);
+}
+.investigation-chart .price-instrument .price-chart {
+  height: clamp(360px, 52dvh, 560px);
+}
+.price-instrument .price-chart:focus-visible {
+  outline-offset: -2px;
+}
+.plot-legend,
+.plot-related {
+  border-top: 1px solid var(--color-rule);
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-xs);
+}
+.plot-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.plot-alert-mark,
+.plot-event-mark {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+}
+.plot-alert-mark {
+  border-radius: 50%;
+}
+.plot-marker-reading {
+  margin-inline-start: auto;
+}
+.plot-related a {
+  color: var(--color-cool);
+  text-decoration: underline;
+}
+.alert-ledger {
+  max-height: min(65dvh, 720px);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--color-muted) var(--color-paper-2);
+}
+.alert-ledger .alerts-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 880px;
+}
+/* Keep headings at the top of the ledger's own scroll area. */
+.alert-ledger thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-paper-3);
+  box-shadow: inset 0 -1px var(--color-rule);
+}
+.alert-ledger .alerts-table :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  box-shadow: inset -1px 0 var(--color-rule);
+}
+.alert-ledger .alerts-table thead th:first-child {
+  z-index: 3;
+}
+.alert-ledger .ledger-security {
+  z-index: 1;
+  background: var(--color-paper-2);
+  border-top: 1px solid var(--color-rule);
+  text-align: start;
+}
+.alert-ledger tr:is(:hover, :focus-within) .ledger-security {
+  background: var(--color-paper-3);
+}
+.alert-ledger .is-selected :is(th, td) {
+  background: var(--color-accent-soft);
+}
+.alert-ledger .is-selected .ledger-security {
+  box-shadow:
+    inset 2px 0 var(--color-accent),
+    inset -1px 0 var(--color-rule);
+}
+.ledger-security div {
+  display: inline-block;
+  vertical-align: middle;
+}
+.ledger-security small {
+  display: block;
+  max-width: 148px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.ledger-security .ledger-inspect {
+  min-width: 32px;
+  padding: var(--space-2xs);
+  margin-inline-start: var(--space-2xs);
+  vertical-align: middle;
+}
+.ledger-inspect[aria-pressed='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.ledger-score {
+  font-family: var(--font-outlier);
+  font-weight: 500;
+}
+.ledger-score.severity-high,
+.ledger-quality {
+  color: var(--color-accent);
+}
+.ledger-score.severity-medium {
+  color: var(--color-ink);
+}
+.ledger-score.severity-low {
+  color: var(--color-muted);
+}
+.alert-ledger .alerts-table small {
+  font-size: var(--text-xs);
+}
+.alert-ledger .alerts-table td:nth-child(10) {
+  min-width: 120px;
+}
+@media (max-width: 960px) {
+  .alert-ledger {
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  .plot-caption {
+    padding-inline: var(--space-xs);
+  }
+  .plot-caption-bar,
+  .plot-readings,
+  .plot-legend,
+  .plot-related {
+    gap: var(--space-2xs) var(--space-xs);
+  }
+  .plot-caption-bar .plot-fit {
+    margin-inline-start: 0;
+  }
+  .price-instrument .price-chart,
+  .investigation-chart .price-instrument .price-chart {
+    height: 300px;
+  }
+  .ledger-security .ledger-inspect {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ledger-security small {
+    max-width: 88px;
+  }
+}

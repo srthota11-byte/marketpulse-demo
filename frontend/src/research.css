@@ -1,0 +1,387 @@
+.research-workspace {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.research-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-nav button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+  background: transparent;
+  color: var(--color-ink-2);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.research-nav button[aria-pressed='true'] {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  box-shadow: inset 0 -2px var(--color-accent);
+}
+
+.research-comparison .research-controls {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.research-controls label:first-child {
+  min-width: min(264px, 100%);
+}
+
+.research-controls select {
+  max-width: 100%;
+}
+
+.research-sample,
+.research-progress {
+  display: grid;
+  grid-template-columns: minmax(192px, auto) minmax(0, 1fr);
+  border-block: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-3);
+}
+
+.research-provenance {
+  padding: var(--space-sm) var(--space-md);
+  align-content: center;
+  border-inline-end: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-provenance > span {
+  display: block;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.research-provenance > p,
+.research-facts dt,
+.research-progress p,
+.research-proportion > p,
+.research-lead-count,
+.research-no-samples {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.research-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.research-facts dd,
+.research-progress strong {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.research-facts dd,
+.research-workspace td.num,
+.research-bars b,
+.research-axis {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+
+.research-workspace .research-table {
+  padding: 0;
+}
+
+.research-table th,
+.research-table td {
+  background: var(--color-paper-2);
+}
+
+.research-table thead th {
+  background: var(--color-paper-3);
+}
+
+.research-table [scope='colgroup'] {
+  padding-block: var(--space-xs);
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+}
+
+.research-table [scope='row'] {
+  padding-block: var(--space-2xs);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  text-align: left;
+}
+
+.research-table thead tr:nth-child(2) th:first-child {
+  position: static;
+}
+
+.research-table tbody tr:hover > *,
+.research-table tr.research-selected > * {
+  background: var(--color-cool-soft);
+}
+
+.research-table tr.research-selected [scope='row'] {
+  box-shadow: inset 2px 0 var(--color-accent);
+}
+
+.research-table .research-detector {
+  min-height: 32px;
+  width: 100%;
+  justify-content: flex-start;
+  padding: var(--space-2xs);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.research-table .research-detector svg {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.research-table .research-detector[aria-pressed='true'] svg {
+  color: var(--color-accent);
+}
+
+.research-table td.num {
+  color: var(--color-ink-2);
+}
+
+.research-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-plots > section {
+  min-width: 0;
+  padding: var(--space-md);
+}
+
+.research-plots > section + section {
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-plots h3,
+.research-limits h3,
+.research-plan h3,
+.research-gaps h3 {
+  margin: 0 0 var(--space-2xs);
+  color: var(--color-ink);
+}
+
+.research-plot-title select {
+  margin-block: var(--space-2xs) var(--space-sm);
+  max-width: 100%;
+}
+
+.research-bars {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-bars li,
+.research-axis {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(44px, 1fr) 48px;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.research-bars b {
+  text-align: right;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.research-track {
+  display: block;
+  height: 8px;
+  background: var(--color-rule);
+  border-radius: 2px;
+}
+
+.research-track > i {
+  display: block;
+  height: 100%;
+  background: var(--color-muted);
+  border-radius: 0 2px 2px 0;
+}
+
+.research-bar-selected .research-track > i {
+  background: var(--color-cool);
+}
+
+.research-axis {
+  margin-top: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.research-axis > span {
+  grid-column: 2;
+  display: flex;
+  gap: var(--space-2xs);
+  justify-content: space-between;
+}
+
+.research-limits {
+  display: flex;
+  align-items: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+}
+
+.research-limits svg {
+  color: var(--color-cool);
+  flex: none;
+}
+
+.research-limits ul {
+  padding-inline-start: var(--space-md);
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-sm);
+}
+
+.research-limits li + li {
+  margin-top: var(--space-2xs);
+}
+
+.research-coverage .research-dataset summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+  flex-wrap: wrap;
+}
+
+.research-dataset summary span:last-child {
+  margin-inline-start: auto;
+  text-align: right;
+}
+
+.research-coverage-detail {
+  margin-block: var(--space-sm);
+}
+
+.research-coverage-caption {
+  color: var(--color-ink);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.research-progress {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  border-block-start: 0;
+}
+
+.research-progress > div {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.research-progress > div + div {
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-progress progress {
+  display: block;
+  width: 100%;
+  max-width: 192px;
+  height: 8px;
+  accent-color: var(--color-cool);
+  margin-top: var(--space-2xs);
+}
+
+.research-plan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-plan section + section {
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.research-plan h3,
+.research-gaps {
+  padding: var(--space-md);
+}
+
+.research-gaps p + p {
+  margin-top: var(--space-2xs);
+}
+
+@media (max-width: 75rem) {
+  .research-plots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .research-plots > .research-lead {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+    border-block-start: var(--rule-hair) solid var(--color-rule);
+  }
+}
+
+@media (max-width: 60rem) {
+  .research-table [scope='row'],
+  .research-table thead tr:first-child > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    border-inline-end: var(--rule-hair) solid var(--color-rule);
+    z-index: var(--z-raised);
+  }
+}
+
+@media (max-width: 40rem) {
+  .research-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .research-nav button,
+  .research-table .research-detector {
+    min-height: 44px;
+  }
+
+  .research-sample,
+  .research-plots,
+  .research-plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .research-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .research-progress > div:nth-child(odd),
+  .research-provenance,
+  .research-plots > section + section,
+  .research-plan section + section {
+    border-inline: 0;
+  }
+
+  .research-progress > div:nth-child(n + 3),
+  .research-plots > section + section,
+  .research-plan section + section {
+    border-block-start: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .research-provenance {
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+}

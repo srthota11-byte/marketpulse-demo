@@ -1,0 +1,5 @@
+# Fixed development universe. Groups indicate sampling intent, not verified current market caps.
+benchmarks = ["SPY", "QQQ", "IWM"]
+liquid = ["AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOG", "JPM", "XOM", "COST", "AMD"]
+size_diverse = ["TOST", "CAVA", "ROKU", "CROX", "PATH", "RUN", "RIVN", "SOFI", "FIVE"]
+smaller_candidates = ["FUBO", "PLUG", "OPEN", "BBAI", "SOUN", "MVIS", "ARQQ", "LUNR", "KOPN"]

@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "marketpulse-provider-environment-secret"
+description = "An assigned Alpaca or Massive credential"
+regex = '''(?mi)^[ \t]*(?:export[ \t]+)?(?:APCA_API_KEY_ID|APCA_API_SECRET_KEY|MASSIVE_API_KEY)[ \t]*=[ \t]*["']?([a-z0-9_-]{16,})'''
+secretGroup = 1

@@ -1,0 +1,15 @@
+database = "local/massive.sqlite3"
+provider = "massive"
+symbols = ["AAPL", "MSFT"]
+start = 2026-06-01
+end = 2026-08-31
+
+[detector]
+lookback = 20
+momentum_sessions = 5
+return_z_threshold = 3.0
+volume_z_threshold = 3.0
+relative_volume_threshold = 2.0
+momentum_threshold = 0.07
+min_dollar_volume = 100000.0
+alert_threshold = 25.0

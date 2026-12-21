@@ -1,0 +1,617 @@
+/* Hallmark · app screen · Console graphite · locked MarketPulse design · chronological portfolio plot and candidate ledger */
+.strategy-lab,
+.strategy-detail {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-md);
+}
+
+.strategy-lab[hidden] {
+  display: none;
+}
+
+.strategy-lab .strategy-heading,
+.strategy-file-actions,
+.strategy-provenance,
+.strategy-focus,
+.strategy-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.strategy-lab .strategy-heading {
+  justify-content: space-between;
+  padding: var(--space-2xs) 0;
+}
+
+.strategy-heading h2 {
+  font-size: var(--text-xl);
+  font-weight: 680;
+}
+
+.strategy-heading p,
+.strategy-ready p,
+.strategy-provenance p,
+.strategy-note,
+.strategy-focus span,
+.strategy-equity small {
+  color: var(--color-muted);
+}
+
+.strategy-heading p,
+.strategy-ready p {
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-sm);
+}
+
+.strategy-file-actions button {
+  min-height: 36px;
+  padding-inline: var(--space-sm);
+}
+
+.strategy-ready {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.strategy-ready svg,
+.strategy-limitations svg {
+  color: var(--color-cool);
+  flex: none;
+}
+
+.strategy-message,
+.strategy-provenance {
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-3);
+  font-size: var(--text-xs);
+}
+
+.strategy-message.strategy-error {
+  border-color: var(--color-bad-rule);
+  color: var(--color-bad);
+}
+
+.strategy-provenance > span:last-child {
+  color: var(--color-ink-2);
+  margin-inline-start: auto;
+}
+
+.strategy-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.strategy-controls label {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2xs);
+  font-size: var(--text-xs);
+}
+
+.strategy-controls label:nth-child(2) {
+  flex: 1 1 14rem;
+  max-width: 25rem;
+}
+
+.strategy-controls select {
+  max-width: 100%;
+}
+
+.strategy-table:focus-visible {
+  outline-offset: -2px;
+}
+
+.strategy-table th[scope='row'] {
+  color: var(--color-ink);
+  font-size: inherit;
+  font-weight: 550;
+}
+
+.strategy-table th[scope='row'],
+.strategy-table button.text {
+  white-space: normal;
+  text-align: start;
+}
+
+.strategy-table th[scope='row'] {
+  overflow-wrap: anywhere;
+}
+
+.strategy-table th[scope='row'] small {
+  display: block;
+  margin-block-start: var(--space-2xs);
+  white-space: nowrap;
+}
+
+.strategy-table button.text {
+  color: var(--color-ink-2);
+  justify-content: flex-start;
+  min-height: 27px;
+}
+
+.strategy-table tr.strategy-selected,
+.strategy-table tr.strategy-selected > th[scope='row'] {
+  background: var(--color-accent-soft);
+}
+
+.strategy-table .strategy-selected button {
+  color: var(--color-accent);
+}
+
+.strategy-note {
+  font-size: var(--text-xs);
+}
+
+.strategy-focus > h3 {
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.strategy-focus > span {
+  font-size: var(--text-xs);
+}
+
+.strategy-analysis {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.strategy-equity {
+  margin: 0;
+  padding: var(--space-md);
+}
+
+.strategy-equity figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin-block-end: var(--space-md);
+}
+
+.strategy-equity figcaption > span {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2xs);
+  overflow-wrap: anywhere;
+}
+
+.strategy-equity small {
+  font-size: var(--text-xs);
+}
+
+.strategy-equity strong {
+  font-size: var(--text-lg);
+  font-weight: 550;
+}
+
+.strategy-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  padding: var(--space-sm);
+  margin-block-end: var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+}
+
+.strategy-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 9rem;
+  overflow: visible;
+}
+
+.strategy-chart line {
+  stroke: var(--color-rule);
+  stroke-width: var(--rule-hair);
+  vector-effect: non-scaling-stroke;
+}
+
+.strategy-chart path {
+  stroke: var(--color-cool);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.strategy-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+  margin-block: -0.5em;
+}
+
+.strategy-x-axis {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: var(--space-2xs) var(--space-xs);
+}
+
+.strategy-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md);
+  margin: 0;
+}
+
+.strategy-metrics > div {
+  min-width: 0;
+}
+
+.strategy-metrics dt {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.strategy-metrics dd {
+  margin: var(--space-2xs) 0 0;
+  text-align: start;
+  font: var(--text-sm) var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.strategy-pagination {
+  justify-content: flex-end;
+  padding: var(--space-xs) var(--space-sm);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.strategy-pagination button:disabled {
+  cursor: default;
+  color: var(--color-muted);
+  background: var(--color-paper-3);
+  border-color: var(--color-rule);
+}
+
+.strategy-limitations {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.strategy-limitations p,
+.strategy-limitations ul {
+  font-size: var(--text-sm);
+  margin: var(--space-2xs) 0 0;
+}
+
+.strategy-limitations ul {
+  padding-inline-start: var(--space-md);
+}
+
+.strategy-trade-detail {
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+}
+
+.strategy-trade-detail h3 {
+  padding: var(--space-sm) var(--space-md) 0;
+}
+
+@media (max-width: 60rem) {
+  .strategy-analysis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .strategy-provenance > span:last-child {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .strategy-file-actions button,
+  .strategy-controls select,
+  .strategy-pagination button {
+    min-height: 44px;
+  }
+
+  .strategy-ready {
+    padding: var(--space-md);
+    align-items: flex-start;
+  }
+
+  .strategy-chart svg {
+    height: 8rem;
+  }
+
+  .strategy-chart .mono {
+    font-size: 10px;
+  }
+}
+
+.strategy-trade-detail summary {
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-md);
+}
+
+.strategy-trade-detail dt,
+.strategy-trade-detail h3,
+.strategy-uncertainties {
+  overflow-wrap: anywhere;
+}
+
+.strategy-uncertainties {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md) var(--space-md) var(--space-xl);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.strategy-dataset,
+.strategy-dataset > .panel {
+  min-width: 0;
+}
+
+.strategy-coverage-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.strategy-coverage-summary dt {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.strategy-coverage-summary dd {
+  margin: var(--space-2xs) 0 0;
+  font: var(--text-md) var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.strategy-partition-dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2xs);
+}
+
+.strategy-partition-dates > span,
+.strategy-partitions th[scope='row'] {
+  white-space: nowrap;
+}
+
+.strategy-coverage-detail summary {
+  cursor: pointer;
+  padding: var(--space-sm) var(--space-md);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-xs);
+}
+
+.strategy-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.strategy-segmented button {
+  min-height: 32px;
+  padding: var(--space-2xs) var(--space-sm);
+  font-size: var(--text-xs);
+}
+
+.strategy-segmented button[aria-pressed='true'] {
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+  border-color: var(--color-rule-2);
+}
+
+.strategy-section-control {
+  margin: 0 var(--space-md) var(--space-sm);
+}
+
+.strategy-chart.strategy-drawdown path {
+  stroke: var(--color-bad);
+}
+
+.strategy-ranking-reason {
+  min-width: min(26ch, 15rem);
+}
+
+.strategy-view-switch {
+  padding: var(--space-xs) var(--space-md);
+}
+
+.strategy-view-switch button[aria-pressed='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.strategy-view-content,
+.predictive-research,
+.predictive-pair {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.strategy-view-content[hidden] {
+  display: none;
+}
+
+.predictive-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.predictive-lead {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.predictive-facts,
+.predictive-distribution {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.predictive-facts > div,
+.predictive-distribution > li {
+  padding: var(--space-xs) var(--space-md);
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+}
+
+.predictive-facts > div:last-child,
+.predictive-distribution > li:last-child {
+  border-block-end: none;
+}
+
+.predictive-facts dt {
+  font-weight: 550;
+  color: var(--color-ink);
+}
+
+.predictive-facts dd,
+.predictive-facts p {
+  margin: 0;
+  text-align: start;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.predictive-fact-value {
+  display: block;
+  margin-block: var(--space-2xs);
+  color: var(--color-cool);
+}
+
+.predictive-distribution > li {
+  display: grid;
+  grid-template-columns: minmax(min(6rem, 100%), 2fr) minmax(0, 3fr) max-content;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.predictive-distribution progress {
+  appearance: none;
+  width: 100%;
+  height: .5rem;
+  accent-color: var(--color-cool);
+}
+
+.predictive-distribution progress::-webkit-progress-bar {
+  background: var(--color-paper-3);
+}
+
+.predictive-distribution progress::-webkit-progress-value {
+  background: var(--color-cool);
+}
+
+@media (max-width: 60rem) {
+  .predictive-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .strategy-view-switch button {
+    min-height: 44px;
+  }
+}
+
+.movement-summary span {
+  display: block;
+  margin-block-start: var(--space-2xs);
+  color: var(--color-muted);
+}
+
+.movement-reliability {
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.movement-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  row-gap: var(--space-2xs);
+  margin: 0 0 var(--space-sm);
+  color: var(--color-ink-2);
+}
+
+.movement-scale {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+}
+
+.movement-legend > :not(.movement-scale)::before {
+  content: '';
+  display: inline-block;
+  width: .65em;
+  height: .65em;
+  margin-inline-end: .55em;
+  background: var(--series);
+}
+
+.movement-key-estimated {
+  --series: var(--color-cool);
+}
+
+.movement-key-observed {
+  --series: var(--color-accent);
+}
+
+.movement-reliability ul {
+  display: grid;
+  gap: var(--space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.movement-reliability li {
+  display: grid;
+  grid-template-columns: minmax(min(8ch, 100%), 1fr) minmax(0, 4fr);
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.movement-reliability-bars > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7ch;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.movement-reliability-bars progress {
+  appearance: none;
+  width: 100%;
+  height: .35rem;
+  accent-color: var(--series);
+}
+
+.movement-reliability-bars progress::-webkit-progress-bar {
+  background: var(--color-paper-3);
+}
+
+.movement-reliability-bars progress::-webkit-progress-value {
+  background: var(--series);
+}
