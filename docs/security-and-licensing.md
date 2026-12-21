@@ -12,7 +12,7 @@ Disclosure titles and evidence are rendered as text. The application does not em
 
 ## Release verification
 
-The verification workflow checks locked Python installations, code quality, tests, package archives, the frontend build, and the synthetic demo. It also audits dependencies and scans Git history and the allowlisted source snapshot with redacted output. Its test matrix targets Python 3.12 and 3.13 on Linux and macOS. Hosted runs remain unverified. [Verification workflow](../.github/workflows/verify.yml) · [Supply-chain review](phase-11-supply-chain.md)
+The verification workflow checks locked Python installations, code quality, tests, package archives, the frontend build, and the synthetic demo. It audits locked dependencies and scans the allowlisted source snapshot and reviewed browser archive with redacted output. The hosted matrix covers Python 3.12 and 3.13 on Linux and macOS. A clean full dependency audit is required for a stable release. Pages deploys only after the browser checks and publication scans pass for the exact commit and the static archive passes checksum verification. [Verification workflow](../.github/workflows/verify.yml) · [Supply-chain review](phase-11-supply-chain.md)
 
 ## Third-party software and assets
 

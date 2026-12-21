@@ -2,6 +2,8 @@
 
 MarketPulse makes unusual market activity inspectable. It connects anomaly alerts to their price, volume and feature evidence, then lets you test causal models and replay hypothetical portfolios on reproducible synthetic data.
 
+[Open the interactive demo](https://srthota11-byte.github.io/marketpulse-demo/) · [Hosted CI](https://github.com/srthota11-byte/marketpulse-demo/actions/workflows/verify.yml)
+
 [![Public MarketPulse anomaly investigation](docs/media/phase28b-anomaly.png)](docs/phase28b/presentation.md)
 
 | Browser demonstration | Full local application |
@@ -32,7 +34,7 @@ uv run --no-sync --offline marketpulse demo \
   --db "$demo_root/market.sqlite3" --lab-dir "$demo_root/experiments"
 ```
 
-Open the [local application guide](http://127.0.0.1:8765/#/guide). Python 3.12.16 and uv 0.13.10 were used for native verification. Momentum is available with the base installation. On Apple Silicon, enable the optional LightGBM wheel and a compatible LLVM OpenMP library to train LambdaRank. [Full installation and Docker instructions](docs/phase28b/install.md)
+Open the [local application guide](http://127.0.0.1:8765/#/guide). Python 3.12.16 and uv 0.13.10 were used for native verification. The base installation uses momentum for ranking. Keep the optional LightGBM extra disabled while [CVE-2026-92786](https://osv.dev/vulnerability/CVE-2026-92786) remains unresolved. For the container, build with `--build-arg WITH_RANKING=0` to omit LightGBM. [Full installation and Docker instructions](docs/phase28b/install.md)
 
 ## How it works
 
@@ -58,7 +60,7 @@ The detector records evidence alongside the observation available at the time. T
 
 Python regressions cover feature timing, cash accounting, portfolio liquidation, cancellation, worker recovery, reproducibility and invalid configurations. Frontend checks include TypeScript, ESLint, component tests and desktop/mobile browser smoke tests with no backend. CI configuration includes dependency auditing, secret scanning and release-archive validation. [Exact verification and installation commands](docs/phase28b/install.md)
 
-The public site uses synthetic fixtures and a connection-denying browser policy. The full terminal is designed for one trusted local operator. Synthetic results are engineering evidence. Opening-price proxies do not establish attainable execution, and historical research did not qualify the strategy for advancement. [Security and licensing](docs/phase28b/security.md) · [Presentation materials and evidence](docs/phase28b/presentation.md)
+GitHub Pages serves the verified static bundle with synthetic fixtures, saved model outputs, and a connection-denying browser policy. The optional Python ranking dependency is absent from the bundle. The candidate remains at RC status pending the full dependency audit. The full terminal is designed for one trusted local operator. Synthetic results are engineering evidence. Opening-price proxies do not establish attainable execution, and historical research did not qualify the strategy for advancement. [Security and licensing](docs/phase28b/security.md) · [Presentation materials and evidence](docs/phase28b/presentation.md)
 
 [Local ranker screenshot](docs/media/phase28-ranking.png) · [Public portfolio screenshot](docs/media/phase28b-portfolio.png) · [Mobile replay screenshot](docs/media/phase28b-mobile.png)
 
