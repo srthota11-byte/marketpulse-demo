@@ -353,7 +353,7 @@ export function OperationalApp() {
             {snapshot?.issuers[ticker]?.latest_success ? dateTime(snapshot.issuers[ticker].latest_success!)
               + (snapshot.issuers[ticker].state === 'unavailable' ? ' · latest attempt failed' : '') : 'No successful check'}
           </dd></div>)}</dl>
-          <p>SEC updates are scheduled about every 30 minutes during weekday filing hours. GitHub can delay or skip a run. The site flags a source after two hours without a successful check.</p>
+          <p>SEC updates are scheduled about every 30 minutes on weekdays. GitHub can delay or skip a run. The site flags a source after two hours without a successful check.</p>
         </Panel>
         <Panel title="Price and volume scanner"><Empty>Unavailable pending a licensed market-data source for automated alerts.</Empty></Panel>
       </>}

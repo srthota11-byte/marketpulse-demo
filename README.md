@@ -11,7 +11,7 @@ MarketPulse brings stock charts and SEC filings together for Apple, Tesla, and A
 | Alert center | Disclosures filtered by form and your watchlist. The initial filing history is labeled Archive |
 | Watchlist and settings | Browser-local preferences, read status and per-issuer SEC freshness |
 
-TradingView data is displayed through the provider's own widgets. The SEC collector checks issuer submissions about every 30 minutes during weekday filing hours. GitHub can delay or skip a run. MarketPulse keeps filing acceptance time separate from the time the collector first saw the record. Ownership coverage is limited to filings in the monitored issuers' submissions inventories. A filing alert identifies a reported disclosure.
+TradingView data is displayed through the provider's own widgets. The SEC collector checks issuer submissions about every 30 minutes on weekdays. GitHub can delay or skip a run. MarketPulse keeps filing acceptance time separate from the time the collector first saw the record. Ownership coverage is limited to filings in the monitored issuers' submissions inventories. A filing alert identifies a reported disclosure.
 
 **The price-and-volume scanner is unavailable.** Public derived-alert rights for previous-day market observations remain unverified. [Data sources and permissions](docs/phase29b/DATA-PERMISSIONS.md)
 
