@@ -24,3 +24,20 @@ The manifest cap is 32 KiB. The recent global feed and each issuer shard are eac
 During an initial rollout with only the three issuers, the previous Vercel deployment `dpl_J2HVmpyrbMGdsqRtH7Rd1uE9nGAA` remains a rollback target. The durable state stays readable by the previous three-issuer collector. If necessary, a Vercel rollback can restore the frontend without touching EDGAR timestamps or history. Keep the approved operational GitHub Pages settings and snapshot origin intact during a frontend rollback. If an expanded cohort is activated in a later approved stage, keep the expanded-format durable state and take a verified backup before any collector rollback.
 
 The chart register records successfully rendered TradingView widgets. Availability can change by venue or vendor policy. Browser verification checks the qualified widget identity, chart render and provider availability messages. It does not read or ingest market observations from the widget.
+
+## First expanded production refresh
+
+The [three-issuer production qualification](https://github.com/srthota11-byte/marketpulse-demo/actions/runs/51194962841) was a manual dispatch on December 22, 2026. It made three SEC requests with three HTTP 200 responses and zero retries, and completed SEC collection in 1.261 seconds. The public data retained 41 filing identities with unchanged first-observed and acceptance timestamps, no duplicates and no new filings in that run. The published Pages manifest, three issuer partitions and combined feed matched the Vercel responses byte for byte after decoding.
+
+| Component | Decoded | Gzip transfer body |
+| --- | ---: | ---: |
+| Combined feed | 11,585 B | 1,077 B |
+| Manifest | 504 B | 218 B |
+| Individual issuer shard | 1,817–6,981 B | 456–659 B |
+| Durable state on Pages | 9,312 B | 997 B |
+
+The combined feed and manifest require 1,295 bytes of response bodies on this measured gzip path. An investigation adds one issuer partition when absent from the tab cache. These measurements describe the payload and exclude HTTP headers and monthly visitor traffic.
+
+## Chart qualification
+
+Two concurrent Chrome tabs rendered the remaining 495 stock widgets against the isolated Vercel preview on December 22, 2026. All 495 rendered the requested qualified widget with no explicit unavailability message. No ambiguous mapping, temporary load failure, access denial or rate-limit response was observed. Combined with the 83 Phase 30A checks, this records a rendered widget for every catalog instrument during the test windows. Provider availability and delay can change.

@@ -32,4 +32,4 @@ Vercel Hobby serves the public React build. The same-origin disclosure routes re
 
 ## Market universe
 
-The curated catalog contains 503 U.S.-listed stocks, 23 indices, 34 ETFs, four cryptocurrencies, six forex pairs, four commodity references and four Treasury yields. Browser checks rendered 261 of 578 chart widgets. 317 remain unverified. Widget availability varies by venue. [Verified symbols and exceptions](frontend/src/operational-data/widget-coverage.json) · [Catalog sources and license](docs/phase30a/README.md)
+The curated catalog contains 503 U.S.-listed stocks, 23 indices, 34 ETFs, four cryptocurrencies, six forex pairs, four commodity references and four Treasury yields. Browser checks rendered 578 of 578 chart widgets. Widget availability varies by venue. [Verified symbols and exceptions](frontend/src/operational-data/widget-coverage.json) · [Catalog sources and license](docs/phase30a/README.md)
