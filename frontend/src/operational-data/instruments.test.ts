@@ -1,10 +1,14 @@
 import { expect, it } from 'vitest'
+import widgetCoverage from './widget-coverage.json'
 import issuerConfig from '../../../config/public-edgar-issuers.json'
 import { createRegistry, instrumentUrl, registry, searchInstruments, type Instrument } from './instruments'
 
 it('keeps all instrument categories and priority SEC bindings internally consistent', () => {
   expect(registry.rows).toHaveLength(578)
-  expect(registry.rows.filter((row) => row.chartStatus === 'verified')).toHaveLength(83)
+  expect(registry.rows.filter((row) => row.chartStatus === 'verified').map((row) => row.id).sort())
+    .toEqual(widgetCoverage.confirmed)
+  expect(registry.rows.filter((row) => row.chartStatus === 'unavailable').map((row) => row.id).sort())
+    .toEqual(widgetCoverage.widget_restricted)
   expect(registry.resolve('index:BMV:IPC')?.chartStatus).toBe('verified')
   expect(searchInstruments({ query: '', asset: 'stock' })).toHaveLength(503)
   expect(searchInstruments({ query: '', asset: 'index' })).toHaveLength(23)

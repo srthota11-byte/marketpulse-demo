@@ -140,6 +140,7 @@ class EdgarClient:
         budget,
         *,
         opener=None,
+        retry_budget=None,
         monotonic=time.monotonic,
         sleep=time.sleep,
         clock=now_utc,
@@ -148,6 +149,9 @@ class EdgarClient:
         if not 1 <= budget <= MAX_REQUESTS:
             raise ValueError(f"Select 1–{MAX_REQUESTS} SEC requests per run")
         self.budget = budget
+        if retry_budget is not None and not 0 <= retry_budget <= budget:
+            raise ValueError("SEC retry budget must be within the total request budget")
+        self.remaining_retries = retry_budget
         self.open = opener or provider_opener().open
         self.monotonic = monotonic
         self.sleep = sleep
@@ -199,6 +203,10 @@ class EdgarClient:
                 )
             if attempt == 2 or retry > 30 or len(self.requests) >= self.budget:
                 raise ProviderError(f"SEC request failed ({status})")
+            if self.remaining_retries is not None:
+                if self.remaining_retries == 0:
+                    raise ProviderError(f"SEC retry budget exhausted ({status})")
+                self.remaining_retries -= 1
             self.sleep(retry)
         raise AssertionError("unreachable")
 

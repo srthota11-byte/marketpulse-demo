@@ -40,7 +40,7 @@ const staleMs = 2 * 60 * 60 * 1000
 export function currentStatus(status: SourceStatus | null | undefined, count: number, now = Date.now()) {
   if (!status?.latest_success || status.state !== 'ok') return false
   const lag = now - Date.parse(status.latest_success)
-  const interval = Math.max(staleMs, Math.ceil(count / 12) * 60 * 60 * 1000)
+  const interval = Math.max(staleMs, Math.ceil(count / 8) * 60 * 60 * 1000)
   return lag <= interval && lag >= -300_000
 }
 const datePattern = /^\d{4}-\d{2}-\d{2}$/

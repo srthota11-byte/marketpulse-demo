@@ -100,6 +100,7 @@ include = [
     "/docs/phase28b/*.md",
     "/docs/phase29b/*.md",
     "/docs/phase30a/*.md",
+    "/docs/phase30b/*.md",
     "/docs/phase27-resume-evidence.md",
     "/docs/publication.md",
     "/docs/resume-bullets.md",

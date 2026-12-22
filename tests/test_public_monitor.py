@@ -8,7 +8,13 @@ from urllib.error import HTTPError
 
 import pytest
 
-from market_anomaly.public_monitor.edgar import ISSUERS, Snapshot, update, write_snapshot
+from market_anomaly.public_monitor.edgar import (
+    ISSUERS,
+    RETRY_BUDGET,
+    Snapshot,
+    update,
+    write_snapshot,
+)
 from market_anomaly.public_monitor.scanner import scan_previous_day
 from market_anomaly.terminal.catalyst_providers import EdgarClient
 
@@ -27,7 +33,7 @@ def run(previous, now, *, reject=None, empty=None, issuers=ISSUERS, limit=12, fa
         observed.append(request.full_url)
         cik = int(request.full_url.split("CIK")[1].split(".")[0])
         symbol = next(ticker for ticker, ident in issuers.items() if ident == cik)
-        if symbol == reject:
+        if symbol in (reject if isinstance(reject, tuple) else (reject,)):
             raise HTTPError(request.full_url, failure, "test denial", {}, None)
         forms = [] if symbol == empty else ["8-K", "10-Q", "10-K", "4", "13D", "SCHEDULE 13G/A"]
         count = len(forms)
@@ -46,6 +52,7 @@ def run(previous, now, *, reject=None, empty=None, issuers=ISSUERS, limit=12, fa
         "Offline integration test robot@example.edu",
         budget=limit,
         opener=opener,
+        retry_budget=min(RETRY_BUDGET, limit),
         monotonic=lambda: sum(sleeps),
         sleep=sleeps.append,
         clock=lambda: now,
@@ -152,18 +159,18 @@ def test_qualified_daily_adapter_excludes_future_receipts_and_reuses_detector():
 
 
 def test_issuer_rotation_preserves_unrelated_history_and_skips_exhausted_slots(tmp_path):
-    cohort = {**ISSUERS, **{f"T{index}": 200000 + index for index in range(20)}}
+    cohort = {**ISSUERS, **{f"T{index}": 200000 + index for index in range(12)}}
     first, calls, _ = run(Snapshot(), START, issuers=cohort)
-    assert len(calls) == len(first.issuers) == 12
+    assert len(calls) == len(first.issuers) == 8
     second, calls, _ = run(first, START + timedelta(hours=1), issuers=cohort)
-    assert len(calls) == 12 and len(second.issuers) == 23
+    assert len(calls) == 8 and len(second.issuers) == 15
     assert second.issuers["TSLA"] == first.issuers["TSLA"]
     assert all(row in second.filings for row in first.filings)
     third, calls, _ = run(
-        second, START + timedelta(hours=2), issuers=cohort, reject="TSLA", failure=503
+        second, START + timedelta(hours=2), issuers=cohort, reject=("TSLA", "GOOG"), failure=503
     )
     assert len(calls) == 12
-    assert third.issuers["AAPL"] == second.issuers["AAPL"]
+    assert third.issuers["T11"] == second.issuers["T11"]
     assert third.issuers["TSLA"].state == "unavailable"
     assert all(row in third.filings for row in second.filings)
     write_snapshot(tmp_path, third, cohort)
@@ -198,7 +205,7 @@ def test_reject_duplicate_ciks_and_rebinding_existing_issuer():
 def test_summary_limit_does_not_drop_issuer_history(tmp_path):
     cohort = {**ISSUERS, **{f"T{index}": 200000 + index for index in range(97)}}
     snapshot = Snapshot()
-    for slot in range(9):
+    for slot in range(13):
         snapshot, _, _ = run(snapshot, START + timedelta(minutes=30 * slot), issuers=cohort)
     assert len(snapshot.filings) == 600
     write_snapshot(tmp_path, snapshot, cohort)
@@ -211,3 +218,32 @@ def test_summary_limit_does_not_drop_issuer_history(tmp_path):
         )
         == 600
     )
+
+
+@pytest.mark.parametrize(("cohort_size", "slots"), [(20, 3), (50, 7), (100, 13)])
+def test_planned_cohorts_complete_a_rotation_under_the_eight_issuer_budget(cohort_size, slots):
+    cohort = {**ISSUERS, **{f"T{i}": 200000 + i for i in range(cohort_size - len(ISSUERS))}}
+    snapshot = Snapshot()
+    requested = set()
+    for slot in range(slots):
+        snapshot, calls, _ = run(snapshot, START + timedelta(minutes=30 * slot), issuers=cohort)
+        assert len(calls) == 8
+        requested.update(calls)
+        if slot < slots - 1:
+            assert len(requested) == (slot + 1) * 8
+    assert len(requested) == len(snapshot.issuers) == cohort_size
+    assert all(row.backfill for row in snapshot.filings)
+
+
+def test_repeated_retryable_errors_use_at_most_four_retries_without_starving_later_issuers():
+    cohort = {**ISSUERS, **{f"T{i}": 200000 + i for i in range(10)}}
+    snapshot, calls, _ = run(Snapshot(), START, issuers=cohort, reject=tuple(ISSUERS), failure=503)
+    assert len(calls) == 12 and len(set(calls)) == 8
+    assert all(snapshot.issuers[symbol].state == "unavailable" for symbol in ISSUERS)
+    assert {symbol for symbol, status in snapshot.issuers.items() if status.state == "ok"} == {
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+    }

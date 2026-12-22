@@ -1,12 +1,13 @@
 # MarketPulse
 
-MarketPulse brings stock charts and SEC filings together for Apple, Tesla, and Alphabet. It is a free, noncommercial project and works without a user account.
+MarketPulse is a free, noncommercial terminal for exploring 578 instruments. It combines TradingView charts with SEC disclosure monitoring for Apple, Tesla, and Alphabet. No account is required.
 
-[MarketPulse website](https://marketpulse-demo-five.vercel.app/) · [Operating and deployment guide](docs/phase29b/OPERATIONS.md)
+[MarketPulse website](https://marketpulse-demo-five.vercel.app/) · [Operating and rollout guide](docs/phase30b/ROLLOUT.md)
 
 | Open | What it shows |
 | --- | --- |
-| Market overview and stock investigation | TradingView ticker, stock charts, source and the widget’s reported data delay |
+| Explore markets | Ticker and name search, asset and sector filters, market country and venue |
+| Market overview and investigation | Featured markets, recently viewed instruments, shareable links, TradingView charts and reported data delay |
 | Corporate intelligence | SEC EDGAR reports, insider and ownership disclosures, amendments, and links to original filings |
 | Alert center | Disclosures filtered by form and your watchlist. The initial filing history is labeled Archive |
 | Watchlist and settings | Browser-local preferences, read status and per-issuer SEC freshness |
@@ -31,4 +32,4 @@ Vercel Hobby serves the public React build. The same-origin disclosure routes re
 
 ## Market universe
 
-The expanded catalog includes exchange-qualified instruments, multi-asset search and SEC issuer history. See the [Phase 30A guide](docs/phase30a/README.md) for the dated catalog, data license, chart status and collector limits.
+The curated catalog contains 503 U.S.-listed stocks, 23 indices, 34 ETFs, four cryptocurrencies, six forex pairs, four commodity references and four Treasury yields. Browser checks rendered 261 of 578 chart widgets. 317 remain unverified. Widget availability varies by venue. [Verified symbols and exceptions](frontend/src/operational-data/widget-coverage.json) · [Catalog sources and license](docs/phase30a/README.md)

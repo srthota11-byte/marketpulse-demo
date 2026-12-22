@@ -1,0 +1,26 @@
+# MarketPulse Phase 30B rollout
+
+The public Vercel Hobby app serves the static operational frontend. GitHub Pages hosts SEC EDGAR snapshots produced using free standard GitHub Actions runners. The GitHub Pages landing page continues to point visitors to Vercel. The existing three active issuers are Apple, Tesla and Alphabet. Price and volume anomaly alerts are disabled.
+
+## SEC qualification stages
+
+Each stage is a nested prefix of the ordered 100-CIK priority list in `config/public-edgar-issuers.json`. The first 20 include companies across technology, healthcare, biotechnology, financials, energy, industrials and consumer sectors. SEC issuer identity is by CIK. GOOG and GOOGL are separate chart instruments for the same issuer.
+
+| Cohort | Upgrade gate | Nominal slots for one rotation | Nominal half-hour revisit estimate |
+| --- | --- | ---: | ---: |
+| 3 active | Existing scope | 1 | 30 minutes |
+| 20 | Owner authorization and three-issuer production verification | 3 | 1.5 hours |
+| 50 | Owner authorization and verified 20-issuer live rotation | 7 | 3.5 hours |
+| 100 | Owner authorization and verified 50-issuer live rotation | 13 | 6.5 hours |
+
+The collector attempts at most eight distinct issuers per run and uses the remaining allowance for retries. The adapter counts every request against the hard ceiling of 12. With 48 nominal weekday slots, eight new issuer attempts per run allow up to 384 issuer attempts, with up to 576 total requests including retries. Current healthy runs make three SEC requests. Missed and delayed schedules, weekends and retries can increase revisit times. Failed issuer requests keep retained unexpired filings and are marked degraded. Never-checked and oldest-attempted issuers get the next slots. Initialization records are archived and excluded from unread alerts.
+
+For an authorized live stage, measure a full successful rotation before advancing. Compare per-CIK receipt times, fetched versus successful and degraded counts, requests and retries, archive counts, history and first-observed timestamp retention, genuine newly observed records and time between scheduler-triggered publications. Manual workflow runs can verify the collector but do not demonstrate scheduler execution. Compare bytes and cache headers at both Pages and Vercel.
+
+## Storage and recovery
+
+The manifest cap is 32 KiB. The recent global feed and each issuer shard are each limited to 256 KiB and 240 projected records. At 20, 50 or 100 issuers, the maximum public payload across the manifest, summary and all shards is about 5.28, 12.78 or 25.28 MiB respectively. A typical overview loads the manifest and summary. An investigation additionally lazy-loads only its issuer shard. The separately bounded durable state is capped at 25 MiB. These are byte ceilings, not observed monthly transfer. No hosted database is involved.
+
+During an initial rollout with only the three issuers, the previous Vercel deployment `dpl_J2HVmpyrbMGdsqRtH7Rd1uE9nGAA` remains a rollback target. The durable state stays readable by the previous three-issuer collector. If necessary, a Vercel rollback can restore the frontend without touching EDGAR timestamps or history. Keep the approved operational GitHub Pages settings and snapshot origin intact during a frontend rollback. If an expanded cohort is activated in a later approved stage, keep the expanded-format durable state and take a verified backup before any collector rollback.
+
+The chart register records successfully rendered TradingView widgets. Availability can change by venue or vendor policy. Browser verification checks the qualified widget identity, chart render and provider availability messages. It does not read or ingest market observations from the widget.

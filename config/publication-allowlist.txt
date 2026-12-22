@@ -83,6 +83,7 @@ docs/phase28b/security.md
 docs/phase29b/DATA-PERMISSIONS.md
 docs/phase29b/OPERATIONS.md
 docs/phase30a/README.md
+docs/phase30b/ROLLOUT.md
 docs/predictive-signal-research.md
 docs/publication.md
 docs/resume-bullets.md

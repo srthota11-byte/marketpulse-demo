@@ -28,7 +28,7 @@ export const displayExchange = (exchange: string) => exchange === 'AMEX' ? 'NYSE
 export const symbolPattern = /^[A-Z0-9_-]{1,16}:[A-Z0-9][A-Z0-9.!_-]{0,19}$/
 const verified = new Set(widgetCoverage.confirmed)
 const chartOverrides: Readonly<Record<string, string>> = { 'index:BMV:IPC': 'BMV:ME' }
-const unavailable = new Set<string>()
+const unavailable = new Set<string>(widgetCoverage.widget_restricted)
 const aliases = { AAPL: 'Apple', TSLA: 'Tesla', GOOG: 'Alphabet' }
 export const legacy = { AAPL: 320193, TSLA: 1318605, GOOG: 1652044 }
 export const legacySymbols = Object.keys(legacy) as (keyof typeof legacy)[]
@@ -40,7 +40,7 @@ function instrument(assetClass: AssetClass, ticker: string, name: string, exchan
   const chart = chartOverrides[id] ?? `${exchange}:${ticker}`
   return {
     id, ticker, name, assetClass, exchange, country, currency, sector, industry, chart,
-    chartStatus: verified.has(id) ? 'verified' : unavailable.has(chart) ? 'unavailable' : 'unverified',
+    chartStatus: verified.has(id) ? 'verified' : unavailable.has(id) ? 'unavailable' : 'unverified',
     cik, capabilities: { secIdentity: cik !== null, priceAnomalies: false },
   }
 }

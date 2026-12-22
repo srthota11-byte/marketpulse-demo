@@ -38,6 +38,8 @@ WINDOW_DAYS = 45
 MAX_FILINGS = 240
 MAX_BYTES = 256 * 1024
 REQUEST_BUDGET = 12
+ISSUERS_PER_REFRESH = 8
+RETRY_BUDGET = REQUEST_BUDGET - ISSUERS_PER_REFRESH
 MAX_ISSUERS = 100
 STATE_BYTES = 25 * 1024 * 1024
 MANIFEST_BYTES = 32 * 1024
@@ -183,7 +185,8 @@ def update(previous: Snapshot, client: EdgarClient, issuers=None) -> Snapshot:
     order = sorted(
         issuers, key=lambda symbol: statuses[symbol].checked_at if symbol in statuses else oldest
     )
-    for symbol in order:
+    # Keep four requests available for the existing adapter's bounded retries.
+    for symbol in order[:ISSUERS_PER_REFRESH]:
         if client.halted or len(client.requests) >= min(client.budget, REQUEST_BUDGET):
             break
         latest_success = statuses[symbol].latest_success if symbol in statuses else None
@@ -332,7 +335,9 @@ def main():
             snapshot = Snapshot.model_validate_json(data)
         else:
             snapshot = read_previous(args.previous_url)
-        client = EdgarClient(os.getenv("MARKETPULSE_SEC_USER_AGENT"), REQUEST_BUDGET)
+        client = EdgarClient(
+            os.getenv("MARKETPULSE_SEC_USER_AGENT"), REQUEST_BUDGET, retry_budget=RETRY_BUDGET
+        )
         started = time.monotonic()
         result = update(snapshot, client, issuers)
         elapsed_ms = round(1000 * (time.monotonic() - started))
