@@ -59,9 +59,12 @@ function getRoute() {
 
 function preferences(): Preferences {
   try {
-    const value = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+    const saved = localStorage.getItem(storageKey)
+    const value = JSON.parse(saved ?? '{}')
+    const migration = new URLSearchParams(window.location.hash.split('?', 2)[1]).get('pagesWatchlist')
+    const watch = saved === null && migration ? migration.split(',') : value.watch
     return {
-      watch: Array.isArray(value.watch) ? symbols.filter((symbol) => value.watch.includes(symbol)) : [],
+      watch: Array.isArray(watch) ? symbols.filter((symbol) => watch.includes(symbol)) : [],
       widgets: value.widgets !== false,
       read: Array.isArray(value.read) ? value.read.filter((key: unknown) =>
         typeof key === 'string' && /^(AAPL|TSLA|GOOG):\d{10}-\d{2}-\d{6}$/.test(key)).slice(0, 240) : [],
@@ -238,6 +241,18 @@ export function OperationalApp() {
   const [filingType, setFilingType] = useState('')
   const [refresh, setRefresh] = useState(0)
   const { page, symbol } = route
+  useEffect(() => {
+    const [path, query] = window.location.hash.split('?', 2)
+    const params = new URLSearchParams(query)
+    if (!params.has('pagesWatchlist')) return
+    try {
+      if (localStorage.getItem(storageKey) === null) localStorage.setItem(storageKey, JSON.stringify(prefs))
+    } catch {
+      setLocalFailure(true)
+    }
+    params.delete('pagesWatchlist')
+    window.history.replaceState(null, '', path + (params.size ? '?' + params : ''))
+  }, [prefs])
   useEffect(() => {
     const handle = () => setRoute(getRoute())
     window.addEventListener('hashchange', handle)

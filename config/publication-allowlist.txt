@@ -91,6 +91,8 @@ frontend/eslint.config.js
 frontend/fixtures/public-demo.json
 frontend/fixtures/public-demo.sha256
 frontend/index.html
+frontend/operational/pages-redirect.html
+frontend/operational/pages-redirect.js
 frontend/operational/widget.css
 frontend/operational/widget.html
 frontend/operational/widget.js

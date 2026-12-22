@@ -2,7 +2,7 @@
 
 MarketPulse brings stock charts and SEC filings together for Apple, Tesla, and Alphabet. It is a free, noncommercial project and works without a user account.
 
-[MarketPulse website](https://srthota11-byte.github.io/marketpulse-demo/) · [Operating and deployment guide](docs/phase29b/OPERATIONS.md)
+[MarketPulse website](https://marketpulse-demo-five.vercel.app/) · [Operating and deployment guide](docs/phase29b/OPERATIONS.md)
 
 | Open | What it shows |
 | --- | --- |
@@ -27,4 +27,4 @@ python3 -m http.server 18129 --bind 127.0.0.1 --directory frontend/dist-operatio
 
 Open [the local preview](http://127.0.0.1:18129/#/overview). Charts connect directly to TradingView. SEC filing views require a snapshot from the bounded EDGAR collector. The operating guide covers authorized contact setup, verification, scheduling, and rollback.
 
-The public site uses a static React build and a read-only SEC snapshot. It has no Python web server, private research endpoints, saved synthetic results, or LightGBM runtime.
+Vercel Hobby serves the public React build. The single same-origin disclosure URL reads the last verified GitHub Pages snapshot. GitHub Actions refreshes it independently of frontend deployments. It has no Python web server, private research endpoints, saved synthetic results, or LightGBM runtime.

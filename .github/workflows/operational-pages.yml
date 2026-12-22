@@ -72,6 +72,11 @@ jobs:
             -m market_anomaly.public_monitor.edgar "${previous[@]}" --output frontend/dist-operational
           uv run --locked --offline --only-group operational python \
             scripts/verify_operational_site.py frontend/dist-operational
+      - name: Stage canonical landing page when enabled
+        if: vars.MARKETPULSE_VERCEL_CANONICAL == 'yes'
+        run: |
+          cp frontend/operational/pages-redirect.html frontend/dist-operational/index.html
+          cp frontend/operational/pages-redirect.js frontend/dist-operational/pages-redirect.js
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: frontend/dist-operational

@@ -64,3 +64,15 @@ it('combines watchlist and filing-type filters, including amendments', async () 
   expect(screen.queryByRole('link', { name: 'Annual report' })).toBeNull()
   expect(screen.getByRole('link', { name: 'Annual report amendment' })).toBeTruthy()
 })
+
+it('carries a Pages watchlist through the fragment and removes the migration parameter', async () => {
+  window.location.hash = '#/watchlist?pagesWatchlist=TSLA,UNKNOWN'
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(payload), {
+    headers: { 'Content-Type': 'application/json' },
+  })))
+  render(<OperationalApp />)
+  expect(screen.getByRole('button', { name: 'TSLA Tesla' }).getAttribute('aria-pressed')).toBe('true')
+  expect(window.location.hash).toBe('#/watchlist')
+  expect(JSON.parse(localStorage.getItem('marketpulse.operational.preferences.v1')!).watch).toEqual(['TSLA'])
+  await screen.findByText('No filings match this view.')
+})

@@ -54,3 +54,12 @@ Subsequent local runs use `--previous-file frontend/dist-operational/edgar.json`
 5. For rollback, remove the approval value or set it to `no`, wait for any already-running publication to finish or cancel it, then manually dispatch **Roll back MarketPulse Pages** with its confirmation checked. This restores only the pinned and verified prior bundle at the same URL. It creates no second site. Keep the last good operational snapshot as a local public-data backup if a continuity-preserving restart is needed. No automatic cutover or rollback uses unreviewed content.
 
 The operational profile serves static files. GitHub holds the SEC contact as a secret for the collector only. A clean production dependency audit is required for operational deployment and stable promotion. The optional local LightGBM advisory remains separate and must be resolved before any release that ships that runtime.
+
+
+## Vercel production frontend
+
+The canonical public app is [MarketPulse on Vercel](https://marketpulse-demo-five.vercel.app/), linked to the same public repository. Vercel Hobby builds Vite from `frontend` with Node.js 26.x, `npm ci --ignore-scripts`, and `npm run build:operational`. The output is `dist-operational`. Build settings and security headers are in `frontend/vercel.json`.
+
+Vercel rewrites only `/disclosures.json` to the existing GitHub Pages snapshot. The Vercel CDN cache is configured for 60 seconds; GitHub Pages applies its own upstream caching. The app requests revalidation and displays actual SEC receipt times and degradation. There is no Vercel function, database, or redeploy trigger for a snapshot refresh.
+
+After verifying Vercel, the `MARKETPULSE_VERCEL_CANONICAL=yes` variable makes the next successful Pages refresh replace the landing page with a redirect. Both JSON snapshot filenames and the collector's state remain at the original URLs. An existing Pages watchlist follows the redirect in the browser's URL fragment when the Vercel browser storage has no saved watchlist. Other browser preferences are origin-local. To temporarily serve the operational frontend from Pages again, remove the canonical variable and dispatch a normal refresh with initialization off.
