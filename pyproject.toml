@@ -21,6 +21,10 @@ market-anomaly = "market_anomaly.cli:main"
 marketpulse = "market_anomaly.terminal.__main__:main"
 
 [dependency-groups]
+operational = [
+    "exchange-calendars>=4.13,<5",
+    "pydantic>=2,<3",
+]
 dev = [
     "httpx>=0.28,<1",
     "pytest>=8,<10",
@@ -42,17 +46,29 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["tests"]
 
 [tool.hatch.build.targets.sdist]
+exclude = [
+    "/src/market_anomaly/opportunity/",
+    "/src/market_anomaly/strategy_lab/coverage_*.py",
+    "/src/market_anomaly/strategy_lab/sip_pilot.py",
+    "/tests/opportunity/",
+    "/tests/strategy_lab/test_coverage_audit.py",
+    "/tests/strategy_lab/test_phase23*.py",
+    "/tests/strategy_lab/test_phase24*.py",
+    "/tests/strategy_lab/test_phase26.py",
+    "/tests/strategy_lab/test_sip_pilot.py",
+]
 # The package verification step checks these patterns against the publication allowlist.
 include = [
     "/.dockerignore",
     "/.env.example",
-    "/.github/workflows/pages.yml",
-    "/.github/workflows/verify.yml",
+    "/.github/workflows/operational-ci.yml",
+    "/.github/workflows/operational-pages.yml",
+    "/.github/workflows/operational-rollback.yml",
     "/.gitignore",
     "/.gitleaks.toml",
     "/Dockerfile",
-    "/LICENSE",
     "/README.md",
+    "/LICENSE",
     "/SECURITY.md",
     "/config/demo.toml",
     "/config/discovery.example.toml",
@@ -81,6 +97,7 @@ include = [
     "/docs/phase27.md",
     "/docs/phase28/*.md",
     "/docs/phase28b/*.md",
+    "/docs/phase29b/*.md",
     "/docs/phase27-resume-evidence.md",
     "/docs/publication.md",
     "/docs/resume-bullets.md",
@@ -98,6 +115,8 @@ include = [
     "/frontend/*.ts",
     "/frontend/*.js",
     "/frontend/index.html",
+    "/frontend/operational/*",
+    "/frontend/scripts/smoke-operational.mjs",
     "/pyproject.toml",
     "/scripts/benchmark_release.py",
     "/scripts/benchmark_workbench.py",
@@ -107,14 +126,17 @@ include = [
     "/scripts/publication_snapshot.py",
     "/scripts/smoke_demo.py",
     "/scripts/smoke_container_http.py",
-    "/scripts/verify_pages_archive.py",
-    "/release/BROWSER-ARCHIVE.sha256",
-    "/release/browser-demo.tar.gz",
+    "/scripts/verify_operational_site.py",
     "/src/market_anomaly/**/*.py",
     "/tests/**/*.py",
     "/uv.lock",
 ]
 
 [tool.hatch.build.targets.wheel]
+exclude = [
+    "/src/market_anomaly/opportunity/",
+    "/src/market_anomaly/strategy_lab/coverage_*.py",
+    "/src/market_anomaly/strategy_lab/sip_pilot.py",
+]
 include = ["/src/market_anomaly/**/*.py"]
 sources = ["src"]

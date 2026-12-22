@@ -16,3 +16,4 @@ dist/
 node_modules/
 frontend/dist/
 frontend/dist-public/
+frontend/dist-operational/

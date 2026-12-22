@@ -1,0 +1,46 @@
+name: Roll back MarketPulse Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Restore the previously verified demo to the existing Pages URL
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: operational-pages
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'srthota11-byte/marketpulse-demo' && github.event.repository.private == false && github.ref_name == github.event.repository.default_branch && vars.MARKETPULSE_OPERATIONAL_APPROVED != 'yes' && inputs.confirm == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 8b8a90ccc67b97ac8595b5ce3887a9952bd3a5a7
+          persist-credentials: false
+      - name: Verify the original approved Pages bundle
+        run: python3 scripts/verify_pages_archive.py "$RUNNER_TEMP/rollback-site"
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/rollback-site
+          retention-days: 1
+  deploy:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

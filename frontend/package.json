@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:operational": "npm run typecheck && vite build --mode operational",
     "build:public": "npm run typecheck && vite build --mode public-demo",
     "test": "vitest run",
     "test:public": "node scripts/smoke-public.mjs",

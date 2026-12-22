@@ -1,0 +1,5 @@
+html, body { height: 100%; margin: 0; background: #101822; color: #a6b9ce; font: 12px system-ui, sans-serif; }
+.tradingview-widget-container { height: 100%; width: 100%; }
+.tradingview-widget-container__widget { height: calc(100% - 22px); width: 100%; }
+.tradingview-widget-copyright { height: 22px; display: flex; align-items: center; justify-content: center; }
+.tradingview-widget-copyright a { color: #a6d4ff; }

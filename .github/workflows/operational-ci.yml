@@ -1,0 +1,54 @@
+name: Operational CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      UV_NO_ENV_FILE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.10'
+          python-version: '3.12.16'
+          enable-cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Verify production dependencies
+        env:
+          PYTHONPATH: src
+        run: |
+          uv sync --locked --only-group operational
+          uv run --locked --offline --only-group operational python -c 'from importlib.util import find_spec; assert find_spec("lightgbm") is None and find_spec("PIL") is None'
+          uv run --locked --offline --only-group operational python -m market_anomaly.public_monitor.edgar --help >/dev/null
+          uv export --locked --only-group operational --no-emit-project --quiet -o "$RUNNER_TEMP/production.txt"
+          uvx --isolated --python 3.12.16 --from pip-audit==2.10.1 pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/production.txt"
+          npm --prefix frontend audit --package-lock-only
+      - name: Run regression tests and production build
+        run: |
+          uv sync --locked
+          uv run --locked --offline ruff check .
+          uv run --locked --offline ruff format --check .
+          uv run --locked --offline pytest
+          npm --prefix frontend ci --ignore-scripts
+          npm --prefix frontend run lint
+          npm --prefix frontend test
+          npm --prefix frontend run build:operational
+      - name: Verify exact source package
+        run: |
+          uv build --no-sources --out-dir "$RUNNER_TEMP/packages"
+          uv run --locked --offline python scripts/publication_snapshot.py packages "$RUNNER_TEMP/packages"

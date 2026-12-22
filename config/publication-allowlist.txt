@@ -2,8 +2,9 @@
 # Review additions and content changes before staging a candidate.
 .dockerignore
 .env.example
-.github/workflows/pages.yml
-.github/workflows/verify.yml
+.github/workflows/operational-ci.yml
+.github/workflows/operational-pages.yml
+.github/workflows/operational-rollback.yml
 .gitignore
 .gitleaks.toml
 Dockerfile
@@ -78,6 +79,8 @@ docs/phase28b/install.md
 docs/phase28b/licensing.md
 docs/phase28b/presentation.md
 docs/phase28b/security.md
+docs/phase29b/DATA-PERMISSIONS.md
+docs/phase29b/OPERATIONS.md
 docs/predictive-signal-research.md
 docs/publication.md
 docs/resume-bullets.md
@@ -88,9 +91,13 @@ frontend/eslint.config.js
 frontend/fixtures/public-demo.json
 frontend/fixtures/public-demo.sha256
 frontend/index.html
+frontend/operational/widget.css
+frontend/operational/widget.html
+frontend/operational/widget.js
 frontend/package-lock.json
 frontend/package.json
 frontend/public/THIRD_PARTY_NOTICES.txt
+frontend/scripts/smoke-operational.mjs
 frontend/scripts/smoke-public.mjs
 frontend/src/App.tsx
 frontend/src/api.test.tsx
@@ -110,6 +117,10 @@ frontend/src/env.d.ts
 frontend/src/format.ts
 frontend/src/main.tsx
 frontend/src/market.tsx
+frontend/src/operational-main.tsx
+frontend/src/operational.css
+frontend/src/operational.test.tsx
+frontend/src/operational.tsx
 frontend/src/public-demo.css
 frontend/src/public-demo.tsx
 frontend/src/public-main.tsx
@@ -134,8 +145,6 @@ frontend/src/workspace.tsx
 frontend/tsconfig.json
 frontend/vite.config.ts
 pyproject.toml
-release/BROWSER-ARCHIVE.sha256
-release/browser-demo.tar.gz
 scripts/benchmark_release.py
 scripts/benchmark_workbench.py
 scripts/build_research_demo.py
@@ -144,7 +153,7 @@ scripts/public_demo_fixture.py
 scripts/publication_snapshot.py
 scripts/smoke_container_http.py
 scripts/smoke_demo.py
-scripts/verify_pages_archive.py
+scripts/verify_operational_site.py
 src/market_anomaly/__init__.py
 src/market_anomaly/cli.py
 src/market_anomaly/config.py
@@ -172,6 +181,9 @@ src/market_anomaly/operations/warmup.py
 src/market_anomaly/pipeline.py
 src/market_anomaly/provider_security.py
 src/market_anomaly/providers.py
+src/market_anomaly/public_monitor/__init__.py
+src/market_anomaly/public_monitor/edgar.py
+src/market_anomaly/public_monitor/scanner.py
 src/market_anomaly/research/__init__.py
 src/market_anomaly/research/__main__.py
 src/market_anomaly/research/advanced_features.py
@@ -274,6 +286,7 @@ tests/test_pipeline.py
 tests/test_provider_security.py
 tests/test_providers.py
 tests/test_public_demo_fixture.py
+tests/test_public_monitor.py
 tests/test_publication_snapshot.py
 tests/validation/test_capture.py
 tests/validation/test_daily_monitor.py
