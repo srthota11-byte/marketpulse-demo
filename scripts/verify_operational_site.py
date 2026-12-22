@@ -1,12 +1,19 @@
 """Gate the exact operational Pages directory before handing it to Actions."""
 
 import argparse
-import json
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from market_anomaly.public_monitor.edgar import MAX_BYTES, Snapshot, write_snapshot
+from market_anomaly.public_monitor.edgar import (
+    MANIFEST_BYTES,
+    MAX_BYTES,
+    MAX_ISSUERS,
+    STATE_BYTES,
+    Snapshot,
+    read_issuer_config,
+    write_snapshot,
+)
 
 STATIC = {
     ".nojekyll",
@@ -16,34 +23,46 @@ STATIC = {
     "widget.css",
     "edgar.json",
     "disclosures.json",
+    "disclosure-index.json",
     "THIRD_PARTY_NOTICES.txt",
 }
+PARTITION = re.compile(r"disclosures/[0-9]{10}\.json")
 ASSET = re.compile(r"assets/[a-zA-Z0-9_-]+\.(?:js|css|woff2)")
 
 
-def verify(root: Path):
+def verify(root: Path, config: Path = Path("config/public-edgar-issuers.json")):
     paths = list(root.rglob("*"))
     if any(path.is_symlink() for path in paths):
         raise ValueError("Unexpected file link in operational build")
     names = {path.relative_to(root).as_posix() for path in paths if path.is_file()}
+    partitions = {name for name in names if PARTITION.fullmatch(name)}
+    frontend = names - STATIC - partitions
     if (
         not STATIC <= names
-        or len(names) > 24
-        or any(not ASSET.fullmatch(name) for name in names - STATIC)
-        or sum(path.stat().st_size for path in paths if path.is_file()) > 1024 * 1024
+        or len(frontend) > 20
+        or len(partitions) > MAX_ISSUERS
+        or any(not ASSET.fullmatch(name) for name in frontend)
+        or sum((root / name).stat().st_size for name in frontend) > 1024 * 1024
     ):
         raise ValueError("Unexpected operational website artifact")
-    for name in ("edgar.json", "disclosures.json"):
-        if (root / name).stat().st_size > MAX_BYTES + 1:
-            raise ValueError("Oversized disclosure feed")
+    bounds = {
+        "edgar.json": STATE_BYTES,
+        "disclosures.json": MAX_BYTES,
+        "disclosure-index.json": MANIFEST_BYTES,
+        **dict.fromkeys(partitions, MAX_BYTES),
+    }
+    if any((root / name).stat().st_size > limit for name, limit in bounds.items()):
+        raise ValueError("Oversized disclosure feed")
     snapshot = Snapshot.model_validate_json((root / "edgar.json").read_bytes())
-    mapping = {(row.symbol, row.accession) for row in snapshot.filings}
-    if not snapshot.issuers or len(mapping) != len(snapshot.filings):
-        raise ValueError("Missing SEC status or duplicate filing")
+    if not snapshot.issuers:
+        raise ValueError("Missing SEC issuer status")
     with TemporaryDirectory() as directory:
-        write_snapshot(Path(directory), snapshot)
-        expected = json.loads((Path(directory) / "disclosures.json").read_bytes())
-        if expected != json.loads((root / "disclosures.json").read_bytes()):
+        output = Path(directory)
+        write_snapshot(output, snapshot, read_issuer_config(config))
+        projection = {name.relative_to(output).as_posix() for name in output.rglob("*.json")}
+        if projection != bounds.keys() or any(
+            (output / name).read_bytes() != (root / name).read_bytes() for name in projection
+        ):
             raise ValueError("Public disclosure projection does not match validated state")
     for name in names:
         if name.endswith((".js", ".html", ".json")):

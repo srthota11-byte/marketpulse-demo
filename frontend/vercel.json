@@ -8,6 +8,14 @@
     {
       "source": "/disclosures.json",
       "destination": "https://srthota11-byte.github.io/marketpulse-demo/disclosures.json"
+    },
+    {
+      "source": "/disclosure-index.json",
+      "destination": "https://srthota11-byte.github.io/marketpulse-demo/disclosure-index.json"
+    },
+    {
+      "source": "/disclosures/:cik(\\d{10}).json",
+      "destination": "https://srthota11-byte.github.io/marketpulse-demo/disclosures/:cik.json"
     }
   ],
   "headers": [
@@ -57,6 +65,32 @@
     },
     {
       "source": "/disclosures.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=60"
+        }
+      ]
+    },
+    {
+      "source": "/disclosure-index.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=60"
+        }
+      ]
+    },
+    {
+      "source": "/disclosures/:cik(\\d{10}).json",
       "headers": [
         {
           "key": "Cache-Control",

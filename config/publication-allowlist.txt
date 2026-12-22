@@ -17,6 +17,7 @@ config/massive.example.toml
 config/monitoring.example.toml
 config/operations.example.toml
 config/providers.toml
+config/public-edgar-issuers.json
 config/publication-allowlist.txt
 config/research.toml
 config/watchlist.toml
@@ -81,6 +82,7 @@ docs/phase28b/presentation.md
 docs/phase28b/security.md
 docs/phase29b/DATA-PERMISSIONS.md
 docs/phase29b/OPERATIONS.md
+docs/phase30a/README.md
 docs/predictive-signal-research.md
 docs/publication.md
 docs/resume-bullets.md
@@ -100,6 +102,7 @@ frontend/package-lock.json
 frontend/package.json
 frontend/public/THIRD_PARTY_NOTICES.txt
 frontend/scripts/smoke-operational.mjs
+frontend/scripts/smoke-phase30a.mjs
 frontend/scripts/smoke-public.mjs
 frontend/src/App.tsx
 frontend/src/api.test.tsx
@@ -119,6 +122,12 @@ frontend/src/env.d.ts
 frontend/src/format.ts
 frontend/src/main.tsx
 frontend/src/market.tsx
+frontend/src/operational-data/additional.ts
+frontend/src/operational-data/explorer.tsx
+frontend/src/operational-data/instruments.test.ts
+frontend/src/operational-data/instruments.ts
+frontend/src/operational-data/us-equities.json
+frontend/src/operational-data/widget-coverage.json
 frontend/src/operational-main.tsx
 frontend/src/operational.css
 frontend/src/operational.test.tsx
@@ -152,6 +161,7 @@ scripts/benchmark_release.py
 scripts/benchmark_workbench.py
 scripts/build_research_demo.py
 scripts/container_demo.py
+scripts/prepare_public_equities.py
 scripts/public_demo_fixture.py
 scripts/publication_snapshot.py
 scripts/smoke_container_http.py

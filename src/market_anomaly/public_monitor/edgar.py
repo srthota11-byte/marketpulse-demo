@@ -25,8 +25,7 @@ from market_anomaly.terminal.catalyst_providers import (
 )
 from market_anomaly.terminal.catalysts import ITEMS
 
-Symbol = Literal["AAPL", "TSLA", "GOOG"]
-ISSUERS: dict[Symbol, int] = {"AAPL": 320193, "TSLA": 1318605, "GOOG": 1652044}
+ISSUERS: dict[str, int] = {"AAPL": 320193, "TSLA": 1318605, "GOOG": 1652044}
 TITLES = {
     "8-K": "Current report",
     "10-Q": "Quarterly report",
@@ -39,12 +38,16 @@ WINDOW_DAYS = 45
 MAX_FILINGS = 240
 MAX_BYTES = 256 * 1024
 REQUEST_BUDGET = 12
+MAX_ISSUERS = 100
+STATE_BYTES = 25 * 1024 * 1024
+MANIFEST_BYTES = 32 * 1024
+TICKER_PATTERN = r"^[A-Z][A-Z0-9.-]{0,11}$"
 
 
 class PublicRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    symbol: Symbol
+    symbol: str = Field(pattern=TICKER_PATTERN)
     accession: str = Field(pattern=rf"^{ACCESSION.pattern}$")
     form: str = Field(pattern=r"^(?:8-K|10-Q|10-K|4|13D|13G)(?:/A)?$")
     filing_date: date
@@ -68,8 +71,9 @@ class Snapshot(BaseModel):
 
     version: Literal[1] = 1
     source: Literal["SEC EDGAR"] = "SEC EDGAR"
-    issuers: dict[Symbol, SourceStatus] = Field(default_factory=dict, max_length=len(ISSUERS))
-    filings: list[PublicRecord] = Field(default_factory=list, max_length=MAX_FILINGS)
+    issuers: dict[str, SourceStatus] = Field(default_factory=dict, max_length=MAX_ISSUERS)
+    filings: list[PublicRecord] = Field(default_factory=list, max_length=MAX_ISSUERS * MAX_FILINGS)
+    bindings: dict[str, int] = Field(default_factory=dict, max_length=MAX_ISSUERS)
 
 
 def stamp(value):
@@ -110,33 +114,94 @@ def issuer_rows(client, symbol, cik, earliest, today):
     return rows, receipt
 
 
-def update(previous: Snapshot, client: EdgarClient) -> Snapshot:
+def validate_issuers(issuers: dict[str, int]) -> None:
+    if (
+        not 1 <= len(issuers) <= MAX_ISSUERS
+        or any(
+            not isinstance(symbol, str)
+            or not re.fullmatch(TICKER_PATTERN, symbol)
+            or type(cik) is not int
+            or not 1 <= cik <= 9_999_999_999
+            for symbol, cik in issuers.items()
+        )
+        or len(set(issuers.values())) != len(issuers)
+    ):
+        raise ValueError("Invalid issuer catalog or duplicate CIK")
+
+
+def read_issuer_config(path: Path) -> dict[str, int]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or set(data) != {"active", "priority"}:
+        raise ValueError("Invalid SEC issuer configuration")
+    active, priority = data["active"], data["priority"]
+    for cohort in (active, priority):
+        if not isinstance(cohort, dict):
+            raise ValueError("Invalid SEC issuer cohort")
+        validate_issuers(cohort)
+    if not ISSUERS.items() <= active.items() or not active.items() <= priority.items():
+        raise ValueError(
+            "Active issuers must preserve legacy bindings and belong to the priority list"
+        )
+    return active
+
+
+def filing_order(row: PublicRecord):
+    return row.filing_date, row.accepted or row.first_observed, row.accession, row.symbol
+
+
+def validate_state(snapshot: Snapshot, issuers: dict[str, int]) -> None:
+    counts = Counter(row.symbol for row in snapshot.filings)
+    keys = {(row.symbol, row.accession) for row in snapshot.filings}
+    bindings = snapshot.bindings or ISSUERS
+    if (
+        any(bindings.get(symbol) != issuers.get(symbol) for symbol in snapshot.issuers)
+        or not snapshot.issuers.keys() <= issuers.keys()
+        or not counts.keys() <= snapshot.issuers.keys()
+        or any(count > MAX_FILINGS for count in counts.values())
+        or len(keys) != len(snapshot.filings)
+    ):
+        raise ValueError("Prior SEC state does not match the configured issuer bindings")
+
+
+def update(previous: Snapshot, client: EdgarClient, issuers=None) -> Snapshot:
+    issuers = ISSUERS if issuers is None else issuers
+    validate_issuers(issuers)
+    validate_state(previous, issuers)
+    if client.budget > REQUEST_BUDGET:
+        raise ValueError("SEC client exceeds the approved request ceiling")
     checked_at = client.clock()
     today = checked_at.astimezone(EASTERN).date()
     earliest = today - timedelta(days=WINDOW_DAYS - 1)
     statuses = dict(previous.issuers)
-    old = {
-        (row.symbol, row.accession): row for row in previous.filings if row.filing_date >= earliest
-    }
-    retained = {}
-    for symbol, cik in ISSUERS.items():
+    retained = {symbol: {} for symbol in issuers}
+    for row in previous.filings:
+        if row.filing_date >= earliest:
+            retained[row.symbol][row.accession] = row
+    # Stable order for equal times. Attempt time (including an issuer-level failure),
+    # rather than last success, prevents a persistently failing issuer monopolizing a slot.
+    oldest = datetime.min.replace(tzinfo=UTC)
+    order = sorted(
+        issuers, key=lambda symbol: statuses[symbol].checked_at if symbol in statuses else oldest
+    )
+    for symbol in order:
+        if client.halted or len(client.requests) >= min(client.budget, REQUEST_BUDGET):
+            break
         latest_success = statuses[symbol].latest_success if symbol in statuses else None
-        known = {key: row for key, row in old.items() if key[0] == symbol}
+        known = retained[symbol]
         try:
-            rows, receipt = issuer_rows(client, symbol, cik, earliest, today)
+            rows, receipt = issuer_rows(client, symbol, issuers[symbol], earliest, today)
         except ProviderError:
             statuses[symbol] = SourceStatus(
                 checked_at=checked_at, latest_success=latest_success, state="unavailable"
             )
-            retained.update(known)
             continue
         statuses[symbol] = SourceStatus(checked_at=checked_at, latest_success=receipt, state="ok")
+        updated = {}
         for day, form, accession, fields in rows:
             form = form.removeprefix("SC ").removeprefix("SCHEDULE ")
             if form.removesuffix("/A") not in TITLES:
                 continue
-            key = (symbol, accession)
-            prior = known.get(key)
+            prior = known.get(accession)
             document = fields.get("primaryDocument")
             valid_document = (
                 isinstance(document, str)
@@ -149,7 +214,7 @@ def update(previous: Snapshot, client: EdgarClient) -> Snapshot:
                 if isinstance(items, str)
                 else []
             )
-            retained[key] = PublicRecord(
+            updated[accession] = PublicRecord(
                 symbol=symbol,
                 accession=accession,
                 form=form,
@@ -160,17 +225,18 @@ def update(previous: Snapshot, client: EdgarClient) -> Snapshot:
                 items=item_codes,
                 backfill=prior.backfill if prior else latest_success is None,
             )
+        retained[symbol] = {
+            row.accession: row
+            for row in sorted(updated.values(), key=filing_order, reverse=True)[:MAX_FILINGS]
+        }
     filings = sorted(
-        retained.values(),
-        key=lambda row: (
-            row.filing_date,
-            row.accepted or row.first_observed,
-            row.accession,
-            row.symbol,
-        ),
+        (row for records in retained.values() for row in records.values()),
+        key=filing_order,
         reverse=True,
     )
-    return Snapshot(issuers=statuses, filings=filings[:MAX_FILINGS])
+    return Snapshot(
+        issuers=statuses, filings=filings, bindings={} if issuers == ISSUERS else issuers
+    )
 
 
 def read_previous(url: str) -> Snapshot:
@@ -178,32 +244,65 @@ def read_previous(url: str) -> Snapshot:
         raise ValueError("Configure the exact GitHub Pages edgar.json URL")
     request = Request(url, headers={"Cache-Control": "no-cache"})
     with provider_opener().open(request, timeout=12) as response:
-        body = response.read(MAX_BYTES + 1)
-    if len(body) > MAX_BYTES:
+        body = response.read(STATE_BYTES + 1)
+    if len(body) > STATE_BYTES:
         raise ValueError("Previous public snapshot exceeds the byte limit")
     return Snapshot.model_validate_json(body)
 
 
-def write_snapshot(output: Path, snapshot: Snapshot):
-    payload = snapshot.model_dump(mode="json")
+def write_json(path: Path, payload: str, limit: int):
+    encoded = (payload + "\n").encode("utf-8")
+    if len(encoded) > limit:
+        raise ValueError("Public snapshot exceeds its byte limit")
+    path.write_bytes(encoded)
+
+
+def web_projection(snapshot: Snapshot):
+    payload = snapshot.model_dump(mode="json", exclude={"bindings"})
     for row in payload["filings"]:
         form = row["form"].removesuffix("/A")
         categories = list(dict.fromkeys(ITEMS[item] for item in row["items"] if item in ITEMS))
         row["title"] = TITLES[form]
         row["categories"] = categories if form == "8-K" else []
-        # Computed web fields are separate from the durable state validated on the next refresh.
-    web = json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
-    state = snapshot.model_dump_json()
-    if max(len(web), len(state)) + 1 > MAX_BYTES:
-        raise ValueError("Public snapshot exceeds its byte limit")
+    return json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
+
+
+def write_snapshot(output: Path, snapshot: Snapshot, issuers=None):
+    issuers = ISSUERS if issuers is None else issuers
+    validate_issuers(issuers)
+    validate_state(snapshot, issuers)
     output.mkdir(parents=True, exist_ok=True)
-    for name, data in (("edgar.json", state), ("disclosures.json", web)):
-        (output / name).write_text(data + "\n", encoding="utf-8")
+    shards = output / "disclosures"
+    shards.mkdir(exist_ok=True)
+    state = snapshot.model_dump_json(exclude={"bindings"} if issuers == ISSUERS else None)
+    write_json(output / "edgar.json", state, STATE_BYTES)
+    summary = snapshot.model_copy(update={"filings": snapshot.filings[:MAX_FILINGS]})
+    write_json(output / "disclosures.json", web_projection(summary), MAX_BYTES)
+    partition = {symbol: [] for symbol in issuers}
+    for row in snapshot.filings:
+        partition[row.symbol].append(row)
+    index = {"version": 1, "source": "SEC EDGAR", "issuers": {}}
+    for symbol, cik in issuers.items():
+        status = snapshot.issuers.get(symbol)
+        index["issuers"][str(cik)] = {
+            "symbol": symbol,
+            "status": status.model_dump(mode="json") if status else None,
+            "count": len(partition[symbol]),
+        }
+        if status:
+            shard = Snapshot(issuers={symbol: status}, filings=partition[symbol])
+            write_json(shards / f"{cik:010d}.json", web_projection(shard), MAX_BYTES)
+    write_json(
+        output / "disclosure-index.json",
+        json.dumps(index, ensure_ascii=True, separators=(",", ":")),
+        MANIFEST_BYTES,
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--issuer-config", type=Path)
     previous = parser.add_mutually_exclusive_group(required=True)
     previous.add_argument("--previous-url")
     previous.add_argument("--previous-file", type=Path)
@@ -213,6 +312,7 @@ def main():
     if args.expect_missing_url and not args.initialize:
         parser.error("--expect-missing-url requires --initialize")
     try:
+        issuers = read_issuer_config(args.issuer_config) if args.issuer_config else ISSUERS
         if args.initialize:
             if args.expect_missing_url:
                 try:
@@ -226,23 +326,30 @@ def main():
             snapshot = Snapshot()
         elif args.previous_file:
             with args.previous_file.open("rb") as handle:
-                data = handle.read(MAX_BYTES + 1)
-            if len(data) > MAX_BYTES:
+                data = handle.read(STATE_BYTES + 1)
+            if len(data) > STATE_BYTES:
                 raise ValueError("Previous snapshot exceeds the byte limit")
             snapshot = Snapshot.model_validate_json(data)
         else:
             snapshot = read_previous(args.previous_url)
         client = EdgarClient(os.getenv("MARKETPULSE_SEC_USER_AGENT"), REQUEST_BUDGET)
         started = time.monotonic()
-        result = update(snapshot, client)
+        result = update(snapshot, client, issuers)
         elapsed_ms = round(1000 * (time.monotonic() - started))
         print(
             f"EDGAR collector elapsed_ms={elapsed_ms}; HTTP statuses: "
             f"{dict(Counter(row['status'] for row in client.requests))}"
         )
-        if all(status.state != "ok" for status in result.issuers.values()):
-            parser.exit(1, "EDGAR unavailable for all issuers. Prior publication retained.\n")
-        write_snapshot(args.output, result)
+        refreshed = {
+            symbol
+            for symbol, status in result.issuers.items()
+            if status.state == "ok" and status != snapshot.issuers.get(symbol)
+        }
+        if not refreshed:
+            if not snapshot.issuers:
+                parser.exit(1, "EDGAR unavailable. Initialization did not publish a snapshot.\n")
+            print("EDGAR degraded: no successful refresh; retaining existing unexpired filings.")
+        write_snapshot(args.output, result, issuers)
         previous_keys = {(row.symbol, row.accession) for row in snapshot.filings}
         for symbol, status in result.issuers.items():
             coverage = Counter(row.form for row in result.filings if row.symbol == symbol)
@@ -255,7 +362,7 @@ def main():
             print(f"{symbol}: {status.state}; forms={dict(coverage)}; newly observed={new}")
         print(
             f"EDGAR: {len(result.filings)} filings, {len(client.requests)} requests, "
-            f"{sum(status.state == 'ok' for status in result.issuers.values())} issuers refreshed"
+            f"{len(refreshed)} issuers refreshed"
         )
     except (ValidationError, ValueError, *TRANSPORT_ERRORS) as exc:
         parser.exit(1, f"Disclosure refresh stopped ({type(exc).__name__}).\n")

@@ -69,7 +69,7 @@ jobs:
             previous=(--initialize --expect-missing-url "$snapshot_url")
           fi
           uv run --locked --offline --only-group operational python \
-            -m market_anomaly.public_monitor.edgar "${previous[@]}" --output frontend/dist-operational
+            -m market_anomaly.public_monitor.edgar "${previous[@]}" --issuer-config config/public-edgar-issuers.json --output frontend/dist-operational
           uv run --locked --offline --only-group operational python \
             scripts/verify_operational_site.py frontend/dist-operational
       - name: Stage canonical landing page when enabled

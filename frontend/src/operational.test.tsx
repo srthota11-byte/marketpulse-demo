@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { OperationalApp, filingLink, parseSnapshot } from './operational'
+import { OperationalApp, currentStatus, filingLink, parseIssuerIndex, parseSnapshot } from './operational'
 
 const observed = '2026-12-21T14:00:00Z'
 const row = {
@@ -75,4 +75,47 @@ it('carries a Pages watchlist through the fragment and removes the migration par
   expect(window.location.hash).toBe('#/watchlist')
   expect(JSON.parse(localStorage.getItem('marketpulse.operational.preferences.v1')!).watch).toEqual(['TSLA'])
   await screen.findByText('No filings match this view.')
+})
+
+
+it('loads a monitored issuer partition on demand and associates separate share classes', async () => {
+  const old = { ...row, symbol: 'GOOG', accession: '0001652044-26-000001' }
+  const status = { checked_at: observed, latest_success: observed, state: 'ok' }
+  const manifest = { version: 1, source: 'SEC EDGAR', issuers: { 1652044: { symbol: 'GOOG', status, count: 1 } } }
+  const fetcher = vi.fn(async (url: URL) => {
+    const body = url.pathname.endsWith('disclosure-index.json') ? manifest
+      : url.pathname.endsWith('0001652044.json') ? { ...payload, issuers: { GOOG: status }, filings: [old] }
+        : { ...payload, filings: [] }
+    return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
+  })
+  vi.stubGlobal('fetch', fetcher)
+  window.location.hash = '#/stock?symbol=stock%3ANASDAQ%3AGOOGL'
+  render(<OperationalApp />)
+  expect(screen.getByRole('heading', { name: 'Alphabet Inc. (Class A)' })).toBeTruthy()
+  expect((await screen.findByRole('link', { name: 'Current report' })).getAttribute('href')).toContain('/1652044/')
+  expect(fetcher.mock.calls.filter(([url]) => url.pathname.startsWith('/disclosures/'))).toHaveLength(1)
+  const originalBootstrap = screen.getByTitle('TradingView widget setup')
+  expect(originalBootstrap.getAttribute('src')).toContain('NASDAQ%3AGOOGL')
+  window.location.hash = '#/stock?symbol=index%3ASP%3ASPX'
+  expect(await screen.findByText('SEC disclosure monitoring unavailable')).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Current report' })).toBeNull()
+  expect(originalBootstrap.isConnected).toBe(false)
+  expect(screen.getByTitle('TradingView widget setup').getAttribute('src')).toContain('SP%3ASPX')
+  window.location.hash = '#/stock?symbol=GOOG'
+  expect(await screen.findByRole('link', { name: 'Current report' })).toBeTruthy()
+  expect(fetcher.mock.calls.filter(([url]) => url.pathname.startsWith('/disclosures/'))).toHaveLength(1)
+})
+
+it('validates issuer index bindings and handles unknown, failed and stale receipt times', () => {
+  const status = { checked_at: observed, latest_success: observed, state: 'ok' } as const
+  const now = Date.parse(observed)
+  expect(currentStatus(status, 3, now + 60_000)).toBe(true)
+  expect(currentStatus(status, 3, now + 3 * 60 * 60_000)).toBe(false)
+  expect(currentStatus(status, 100, now + 3 * 60 * 60_000)).toBe(true)
+  expect(currentStatus(status, 3, now - 6 * 60_000)).toBe(false)
+  expect(currentStatus({ ...status, state: 'unavailable' }, 3, now)).toBe(false)
+  expect(currentStatus(undefined, 3, now)).toBe(false)
+  expect(() => parseIssuerIndex(JSON.stringify({ version: 1, source: 'SEC EDGAR', issuers: {
+    320193: { symbol: 'TSLA', status, count: 1 },
+  } }))).toThrow(/Invalid SEC issuer/)
 })

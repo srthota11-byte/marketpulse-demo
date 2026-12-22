@@ -27,4 +27,8 @@ python3 -m http.server 18129 --bind 127.0.0.1 --directory frontend/dist-operatio
 
 Open [the local preview](http://127.0.0.1:18129/#/overview). Charts connect directly to TradingView. SEC filing views require a snapshot from the bounded EDGAR collector. The operating guide covers authorized contact setup, verification, scheduling, and rollback.
 
-Vercel Hobby serves the public React build. The single same-origin disclosure URL reads the last verified GitHub Pages snapshot. GitHub Actions refreshes it independently of frontend deployments. It has no Python web server, private research endpoints, saved synthetic results, or LightGBM runtime.
+Vercel Hobby serves the public React build. The same-origin disclosure routes read the last verified GitHub Pages snapshots. GitHub Actions refreshes it independently of frontend deployments. It has no Python web server, private research endpoints, saved synthetic results, or LightGBM runtime.
+
+## Market universe
+
+The expanded catalog includes exchange-qualified instruments, multi-asset search and SEC issuer history. See the [Phase 30A guide](docs/phase30a/README.md) for the dated catalog, data license, chart status and collector limits.

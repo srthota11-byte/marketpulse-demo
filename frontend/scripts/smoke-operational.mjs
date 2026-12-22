@@ -43,7 +43,7 @@ try {
     await page.getByRole('link', { name: 'Settings', exact: true }).click()
     await page.getByText('Unavailable pending a licensed market-data source for automated alerts.').waitFor()
     await page.getByRole('checkbox', { name: 'Show TradingView charts' }).uncheck()
-    await page.getByRole('link', { name: 'Stock investigation' }).click()
+    await page.getByRole('link', { name: 'Instrument investigation' }).click()
     await page.getByText('TradingView embeds are disabled.', { exact: false }).waitFor()
     assert.deepEqual(errors, [])
     console.log(`${name}: overview, ticker, stock embed, persistent watchlist, alert route, and settings passed`)

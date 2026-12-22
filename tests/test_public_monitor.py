@@ -19,16 +19,16 @@ class Response(io.BytesIO):
     status = 200
 
 
-def run(previous, now, *, reject=None, empty=None):
+def run(previous, now, *, reject=None, empty=None, issuers=ISSUERS, limit=12, failure=429):
     observed = []
     sleeps = []
 
     def opener(request, timeout):
         observed.append(request.full_url)
         cik = int(request.full_url.split("CIK")[1].split(".")[0])
-        symbol = next(ticker for ticker, ident in ISSUERS.items() if ident == cik)
+        symbol = next(ticker for ticker, ident in issuers.items() if ident == cik)
         if symbol == reject:
-            raise HTTPError(request.full_url, 429, "rate limit", {}, None)
+            raise HTTPError(request.full_url, failure, "test denial", {}, None)
         forms = [] if symbol == empty else ["8-K", "10-Q", "10-K", "4", "13D", "SCHEDULE 13G/A"]
         count = len(forms)
         columns = {
@@ -44,13 +44,13 @@ def run(previous, now, *, reject=None, empty=None):
 
     client = EdgarClient(
         "Offline integration test robot@example.edu",
-        budget=12,
+        budget=limit,
         opener=opener,
         monotonic=lambda: sum(sleeps),
         sleep=sleeps.append,
         clock=lambda: now,
     )
-    return update(previous, client), observed, sleeps
+    return update(previous, client, issuers), observed, sleeps
 
 
 def test_public_refresh_deduplicates_preserves_first_observed_and_handles_denial(tmp_path):
@@ -64,7 +64,8 @@ def test_public_refresh_deduplicates_preserves_first_observed_and_handles_denial
     assert len(calls) == 2
     assert partial.filings == original.filings
     assert partial.issuers["AAPL"].latest_success == after
-    assert partial.issuers["GOOG"].state == "unavailable"
+    assert partial.issuers["TSLA"].state == "unavailable"
+    assert partial.issuers["GOOG"] == original.issuers["GOOG"]
     assert partial.issuers["GOOG"].latest_success == START
     write_snapshot(tmp_path, partial)
     feed = json.loads((tmp_path / "disclosures.json").read_bytes())
@@ -72,7 +73,9 @@ def test_public_refresh_deduplicates_preserves_first_observed_and_handles_denial
         "earnings",
         "leadership",
     ]
-    assert Snapshot.model_validate_json((tmp_path / "edgar.json").read_bytes()) == partial
+    state = (tmp_path / "edgar.json").read_bytes()
+    assert set(json.loads(state)) == {"version", "source", "issuers", "filings"}
+    assert Snapshot.model_validate_json(state) == partial
 
 
 def test_successful_reconciliation_removes_a_withdrawn_filing():
@@ -146,3 +149,65 @@ def test_qualified_daily_adapter_excludes_future_receipts_and_reuses_detector():
     assert [item.symbol for item in findings] == ["AAPL", "TSLA"]
     assert all(item.session == target and item.breakout > 0 for item in findings)
     assert all(item.relative_return is None for item in findings)
+
+
+def test_issuer_rotation_preserves_unrelated_history_and_skips_exhausted_slots(tmp_path):
+    cohort = {**ISSUERS, **{f"T{index}": 200000 + index for index in range(20)}}
+    first, calls, _ = run(Snapshot(), START, issuers=cohort)
+    assert len(calls) == len(first.issuers) == 12
+    second, calls, _ = run(first, START + timedelta(hours=1), issuers=cohort)
+    assert len(calls) == 12 and len(second.issuers) == 23
+    assert second.issuers["TSLA"] == first.issuers["TSLA"]
+    assert all(row in second.filings for row in first.filings)
+    third, calls, _ = run(
+        second, START + timedelta(hours=2), issuers=cohort, reject="TSLA", failure=503
+    )
+    assert len(calls) == 12
+    assert third.issuers["AAPL"] == second.issuers["AAPL"]
+    assert third.issuers["TSLA"].state == "unavailable"
+    assert all(row in third.filings for row in second.filings)
+    write_snapshot(tmp_path, third, cohort)
+    manifest = json.loads((tmp_path / "disclosure-index.json").read_bytes())
+    assert len(manifest["issuers"]) == len(cohort)
+    assert len(list((tmp_path / "disclosures").glob("*.json"))) == len(cohort)
+    apple = json.loads((tmp_path / "disclosures" / "0000320193.json").read_bytes())
+    assert len(apple["filings"]) == 6
+    assert {row["symbol"] for row in apple["filings"]} == {"AAPL"}
+    assert manifest["issuers"]["320193"]["count"] == 6
+
+
+def test_hard_denial_preserves_history_and_next_slot_rotates():
+    baseline, _, _ = run(Snapshot(), START)
+    denied, calls, _ = run(baseline, START + timedelta(hours=1), reject="AAPL")
+    assert len(calls) == 1 and denied.filings == baseline.filings
+    assert denied.issuers["AAPL"].state == "unavailable"
+    recovered, calls, _ = run(denied, START + timedelta(hours=2), limit=1)
+    assert "CIK0001318605" in calls[0]
+    assert recovered.issuers["TSLA"].state == "ok"
+    assert recovered.filings == baseline.filings
+
+
+def test_reject_duplicate_ciks_and_rebinding_existing_issuer():
+    baseline, _, _ = run(Snapshot(), START)
+    with pytest.raises(ValueError, match="duplicate CIK"):
+        run(baseline, START, issuers={**ISSUERS, "GOOGL": ISSUERS["GOOG"]})
+    with pytest.raises(ValueError, match="issuer bindings"):
+        run(baseline, START, issuers={**ISSUERS, "AAPL": 123456})
+
+
+def test_summary_limit_does_not_drop_issuer_history(tmp_path):
+    cohort = {**ISSUERS, **{f"T{index}": 200000 + index for index in range(97)}}
+    snapshot = Snapshot()
+    for slot in range(9):
+        snapshot, _, _ = run(snapshot, START + timedelta(minutes=30 * slot), issuers=cohort)
+    assert len(snapshot.filings) == 600
+    write_snapshot(tmp_path, snapshot, cohort)
+    assert len(json.loads((tmp_path / "disclosures.json").read_bytes())["filings"]) == 240
+    assert len(Snapshot.model_validate_json((tmp_path / "edgar.json").read_bytes()).filings) == 600
+    assert (
+        sum(
+            len(json.loads(shard.read_bytes())["filings"])
+            for shard in (tmp_path / "disclosures").glob("*.json")
+        )
+        == 600
+    )

@@ -546,3 +546,18 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+MarketPulse equity directory data
+---------------------------------
+Based on Wikipedia contributors' "List of S&P 500 companies", as packaged
+by the DataHub Core datasets/s-and-p-500-companies contributors. The
+exchange column is credited upstream to the U.S. SEC.
+https://en.wikipedia.org/wiki/List_of_S%26P_500_companies
+https://github.com/datasets/s-and-p-500-companies/tree/3193134985da92dbde3a4c4eba57359193989f5e
+https://www.sec.gov/files/company_tickers_exchange.json
+
+MarketPulse converts the original table to a sorted JSON subset and uses
+it as a dated, curated catalog. The source table and the transformed
+equity data are available under Creative Commons Attribution-ShareAlike
+4.0 International (https://creativecommons.org/licenses/by-sa/4.0/).
+This data license applies separately from the original application code.
