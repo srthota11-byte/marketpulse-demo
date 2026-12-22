@@ -143,6 +143,7 @@ frontend/src/workbench.tsx
 frontend/src/workspace.css
 frontend/src/workspace.tsx
 frontend/tsconfig.json
+frontend/vercel.json
 frontend/vite.config.ts
 pyproject.toml
 scripts/benchmark_release.py
