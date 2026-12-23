@@ -13,7 +13,8 @@ it('keeps all instrument categories and priority SEC bindings internally consist
   expect(searchInstruments({ query: '', asset: 'stock' })).toHaveLength(503)
   expect(searchInstruments({ query: '', asset: 'index' })).toHaveLength(23)
   expect(searchInstruments({ query: '', asset: 'etf' })).toHaveLength(34)
-  expect(Object.keys(issuerConfig.active)).toEqual(['AAPL', 'TSLA', 'GOOG'])
+  expect(Object.entries(issuerConfig.active)).toEqual(Object.entries(issuerConfig.priority).slice(0, 20))
+  expect(new Set(Object.values(issuerConfig.active)).size).toBe(20)
   expect(new Set(Object.values(issuerConfig.priority)).size).toBe(100)
   for (const [ticker, cik] of Object.entries(issuerConfig.priority)) {
     expect(registry.resolve(ticker.replace('-', '.'))?.cik, ticker).toBe(cik)

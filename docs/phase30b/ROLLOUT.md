@@ -1,6 +1,6 @@
 # MarketPulse Phase 30B rollout
 
-The public Vercel Hobby app serves the static operational frontend. GitHub Pages hosts SEC EDGAR snapshots produced using free standard GitHub Actions runners. The GitHub Pages landing page continues to point visitors to Vercel. The existing three active issuers are Apple, Tesla and Alphabet. Price and volume anomaly alerts are disabled.
+The public Vercel Hobby app serves the static operational frontend. GitHub Pages hosts SEC EDGAR snapshots produced using free standard GitHub Actions runners. The GitHub Pages landing page continues to point visitors to Vercel. Stage A configures 20 issuers, including Apple, Tesla and Alphabet. Live rotation qualification follows the gates below. Price and volume anomaly alerts are disabled.
 
 ## SEC qualification stages
 
@@ -13,7 +13,7 @@ Each stage is a nested prefix of the ordered 100-CIK priority list in `config/pu
 | 50 | Owner authorization and verified 20-issuer live rotation | 7 | 3.5 hours |
 | 100 | Owner authorization and verified 50-issuer live rotation | 13 | 6.5 hours |
 
-The collector attempts at most eight distinct issuers per run and uses the remaining allowance for retries. The adapter counts every request against the hard ceiling of 12. With 48 nominal weekday slots, eight new issuer attempts per run allow up to 384 issuer attempts, with up to 576 total requests including retries. Current healthy runs make three SEC requests. Missed and delayed schedules, weekends and retries can increase revisit times. Failed issuer requests keep retained unexpired filings and are marked degraded. Never-checked and oldest-attempted issuers get the next slots. Initialization records are archived and excluded from unread alerts.
+The collector attempts at most eight distinct issuers per run and uses the remaining allowance for retries. The adapter counts every request against the hard ceiling of 12. With 48 nominal weekday slots, eight new issuer attempts per run allow up to 384 issuer attempts, with up to 576 total requests including retries. The three-issuer baseline typically made three SEC requests. Stage A budgets eight issuer checks in a healthy refresh. Missed and delayed schedules, weekends and retries can increase revisit times. Failed issuer requests keep retained unexpired filings and are marked degraded. Never-checked and oldest-attempted issuers get the next slots. Initialization records are archived and excluded from unread alerts.
 
 For an authorized live stage, measure a full successful rotation before advancing. Compare per-CIK receipt times, fetched versus successful and degraded counts, requests and retries, archive counts, history and first-observed timestamp retention, genuine newly observed records and time between scheduler-triggered publications. Manual workflow runs can verify the collector but do not demonstrate scheduler execution. Compare bytes and cache headers at both Pages and Vercel.
 
@@ -41,3 +41,15 @@ The combined feed and manifest require 1,295 bytes of response bodies on this me
 ## Chart qualification
 
 Two concurrent Chrome tabs rendered the remaining 495 stock widgets against the isolated Vercel preview on December 22, 2026. All 495 rendered the requested qualified widget with no explicit unavailability message. No ambiguous mapping, temporary load failure, access denial or rate-limit response was observed. Combined with the 83 Phase 30A checks, this records a rendered widget for every catalog instrument during the test windows. Provider availability and delay can change.
+
+## Progressive rollout acceptance
+
+The three-issuer production gate passed in the [scheduled December 23 run](https://github.com/srthota11-byte/marketpulse-demo/actions/runs/51228604865) on `4c0d327`, with all three issuers refreshed and 41 existing filings retained. Record the existing raw Pages state and its Vercel projection and preserve the Apple, Tesla and Alphabet first-observed timestamps.
+
+For each live stage, use the first 20, 50 or 100 CIKs from the ordered priority configuration. The catalog checks the ticker, CIK and listed venue. During collection the SEC submissions adapter separately corroborates the current CIK and ticker, then checks the supported 8-K, 10-Q, 10-K, Form 4 and 13D/13G inventories, including supported amendments. Two share classes of one company count as one issuer.
+
+Verify successful refreshes for every configured CIK in two consecutive, non-overlapping rotations before advancing. Use each issuer's `latest_success` receipt time rather than workflow completion as the evidence of issuer coverage. Record duration from the first attempted refresh in a rotation to the last required successful receipt. Keep scheduled and manually dispatched runs separate and require real scheduled refreshes during qualification. Preserve the run ID, request tally, observed health, filing-form counts and the Pages and Vercel payload checks for each rotation.
+
+Compare retained CIK and accession keys with the previous publication, requiring unchanged first-observed timestamps and explaining removals under the 45-day retention rule or verified filing reconciliation. Initial history should be marked Archive. Treat missing jobs, failed issuer refreshes and stale snapshots separately. Failed issuer requests must retain unexpired history. A dropped schedule may extend the rotation; it never advances the coverage gate.
+
+Corporate and alert views filter the recent feed by sector, ticker, form and watchlist. Selecting a ticker loads that issuer's retained partition when available. Other filters operate on the recent global feed. Settings shows observed freshness for each issuer and the estimated rotation duration, with a separate count of enabled issuers.

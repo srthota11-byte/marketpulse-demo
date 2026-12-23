@@ -119,3 +119,57 @@ it('validates issuer index bindings and handles unknown, failed and stale receip
     320193: { symbol: 'TSLA', status, count: 1 },
   } }))).toThrow(/Invalid SEC issuer/)
 })
+
+it('filters disclosures by ticker and sector, using one retained partition for either share class', async () => {
+  window.location.hash = '#/alerts'
+  const alphabet = { ...row, symbol: 'GOOG', accession: '0001652044-26-000002', backfill: true }
+  const status = { checked_at: observed, latest_success: observed, state: 'ok' }
+  const manifest = {
+    version: 1, source: 'SEC EDGAR', issuers: {
+      320193: { symbol: 'AAPL', status, count: 1 },
+      1652044: { symbol: 'GOOG', status, count: 1 },
+    },
+  }
+  const fetcher = vi.fn(async (url: URL) => {
+    const body = url.pathname.endsWith('disclosure-index.json') ? manifest
+      : url.pathname.endsWith('0001652044.json') ? { ...payload, filings: [alphabet], issuers: { GOOG: status } }
+        : payload
+    return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
+  })
+  vi.stubGlobal('fetch', fetcher)
+  render(<OperationalApp />)
+  await screen.findByRole('option', { name: 'GOOGL' })
+  expect(await screen.findByRole('link', { name: 'Current report' })).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Sector'), { target: { value: 'Communication Services' } })
+  expect(screen.queryByRole('link', { name: 'Current report' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Ticker'), { target: { value: 'stock:NASDAQ:GOOGL' } })
+  expect(await screen.findByText('Retained issuer history.')).toBeTruthy()
+  expect((await screen.findByRole('link', { name: 'Current report' })).getAttribute('href')).toContain('/1652044/')
+  expect(screen.getByText('Archive')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Mark read' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Ticker'), { target: { value: 'stock:NASDAQ:GOOG' } })
+  expect(screen.getByRole('link', { name: 'Current report' })).toBeTruthy()
+  expect(fetcher.mock.calls.filter(([url]) => url.pathname.startsWith('/disclosures/'))).toHaveLength(1)
+})
+
+it('shows the configured issuer count separately from the chart catalog and surfaces failed refreshes', async () => {
+  window.location.hash = '#/overview'
+  const date = new Date().toISOString()
+  const manifest = {
+    version: 1, source: 'SEC EDGAR', issuers: {
+      320193: { symbol: 'AAPL', status: { checked_at: date, latest_success: date, state: 'ok' }, count: 0 },
+      1652044: { symbol: 'GOOG', status: { checked_at: date, latest_success: observed, state: 'unavailable' }, count: 1 },
+      1318605: { symbol: 'TSLA', status: null, count: 0 },
+    },
+  }
+  vi.stubGlobal('fetch', vi.fn(async (url: URL) => new Response(
+    JSON.stringify(url.pathname.endsWith('disclosure-index.json') ? manifest : payload),
+    { headers: { 'Content-Type': 'application/json' } },
+  )))
+  render(<OperationalApp />)
+  expect(await screen.findByText('3 companies monitored · 1 current. 578 searchable chart instruments.')).toBeTruthy()
+  window.location.hash = '#/settings'
+  expect(await screen.findByText('Degraded')).toBeTruthy()
+  expect(screen.getByText('Awaiting first check')).toBeTruthy()
+  expect(screen.getByText(/takes about 30 minutes/)).toBeTruthy()
+})

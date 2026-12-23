@@ -1,6 +1,6 @@
 # MarketPulse
 
-MarketPulse is a free, noncommercial terminal for exploring 578 instruments. It combines TradingView charts with SEC disclosure monitoring for Apple, Tesla, and Alphabet. No account is required.
+MarketPulse is a free, noncommercial terminal for exploring 578 instruments. It combines TradingView charts with SEC disclosure monitoring for a 20-company Stage A cohort, including Apple, Tesla, and Alphabet. No account is required.
 
 [MarketPulse website](https://marketpulse-demo-five.vercel.app/) · [Operating and rollout guide](docs/phase30b/ROLLOUT.md)
 

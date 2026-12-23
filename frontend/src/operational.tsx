@@ -43,6 +43,20 @@ export function currentStatus(status: SourceStatus | null | undefined, count: nu
   const interval = Math.max(staleMs, Math.ceil(count / 8) * 60 * 60 * 1000)
   return lag <= interval && lag >= -300_000
 }
+function issuerHealth(status: SourceStatus | null | undefined, count: number) {
+  if (!status) return 'Awaiting first check'
+  if (status.state === 'unavailable') return status.latest_success ? 'Degraded' : 'Unavailable'
+  if (!status.latest_success) return 'Unavailable'
+  return currentStatus(status, count) ? 'Current' : 'Stale'
+}
+
+function CollectionCadence({ count }: { count: number }) {
+  const rotationMinutes = Math.ceil(count / 8) * 30
+  return <p>Weekday checks are scheduled every 30 minutes.
+    {count > 0 && <> A full rotation takes about {rotationMinutes} minutes when scheduled checks succeed.</>}
+    {' '}GitHub may delay or skip runs.</p>
+}
+
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
 
 interface Filing {
@@ -289,16 +303,23 @@ export function OperationalApp() {
   const [localFailure, setLocalFailure] = useState(false)
   const [watchOnly, setWatchOnly] = useState(false)
   const [filingType, setFilingType] = useState('')
+  const [filingTicker, setFilingTicker] = useState('')
+  const [filingSector, setFilingSector] = useState('')
+  const [indexFailed, setIndexFailed] = useState(false)
   const [refresh, setRefresh] = useState(0)
   const { page, instrument } = route
   const [issuerIndex, setIssuerIndex] = useState<Map<number, IssuerEntry>>()
   const [partitions, setPartitions] = useState<Map<number, { snapshot: Snapshot; generation: number }>>(new Map())
   const [partitionFailed, setPartitionFailed] = useState<{ cik: number; generation: number }>()
   const [filingPage, setFilingPage] = useState(1)
+  const disclosurePage = page === 'corporate' || page === 'alerts'
   const cik = instrument.cik
+  const tickerCik = disclosurePage ? registry.resolve(filingTicker)?.cik ?? null : null
+  const partitionCik = page === 'stock' ? cik : tickerCik
   const entry = cik === null ? undefined : issuerIndex?.get(cik)
-  const shardSymbol = entry?.status ? entry.symbol : undefined
-  const cached = cik === null ? undefined : partitions.get(cik)
+  const partitionIssuer = partitionCik === null ? undefined : issuerIndex?.get(partitionCik)
+  const shardSymbol = partitionIssuer?.status ? partitionIssuer.symbol : undefined
+  const cached = partitionCik === null ? undefined : partitions.get(partitionCik)
   const cachedGeneration = cached?.generation
   useEffect(() => {
     const [path, query] = window.location.hash.split('?', 2)
@@ -326,25 +347,29 @@ export function OperationalApp() {
     }).catch(() => {
       if (controller.signal.reason !== 'navigation') setFailed(true)
     })
-    loadJson('disclosure-index.json', controller.signal, 32 * 1024).then(parseIssuerIndex).then(setIssuerIndex)
-      .catch(() => { /* The legacy public summary remains usable during rollout or index failure. */ })
+    loadJson('disclosure-index.json', controller.signal, 32 * 1024).then(parseIssuerIndex).then((data) => {
+      setIssuerIndex(data)
+      setIndexFailed(false)
+    }).catch(() => {
+      if (controller.signal.reason !== 'navigation') setIndexFailed(true)
+    })
     return () => { controller.abort('navigation'); window.clearTimeout(timer) }
   }, [refresh])
   useEffect(() => {
-    if (page !== 'stock' || cik === null || !shardSymbol || cachedGeneration === refresh) return
+    if (partitionCik === null || !shardSymbol || cachedGeneration === refresh) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort('timeout'), 12_000)
-    loadIssuer(cik, shardSymbol, controller.signal).then((data) => {
+    loadIssuer(partitionCik, shardSymbol, controller.signal).then((data) => {
       if (controller.signal.aborted) return
       setPartitions((prior) => new Map([
-        ...[...prior].filter(([id]) => id !== cik).slice(-7),
-        [cik, { snapshot: data, generation: refresh }],
+        ...[...prior].filter(([id]) => id !== partitionCik).slice(-7),
+        [partitionCik, { snapshot: data, generation: refresh }],
       ]))
     }).catch(() => {
-      if (controller.signal.reason !== 'navigation') setPartitionFailed({ cik, generation: refresh })
+      if (controller.signal.reason !== 'navigation') setPartitionFailed({ cik: partitionCik, generation: refresh })
     }).finally(() => window.clearTimeout(timer))
     return () => { controller.abort('navigation'); window.clearTimeout(timer) }
-  }, [page, cik, shardSymbol, cachedGeneration, refresh])
+  }, [partitionCik, shardSymbol, cachedGeneration, refresh])
   useEffect(() => {
     if (page !== 'stock') return
     setPrefs((prior) => {
@@ -369,28 +394,38 @@ export function OperationalApp() {
   const markRead = (key: string) => setPrefs((prior) => ({
     ...prior, read: [key, ...prior.read.filter((item) => item !== key)].slice(0, 240),
   }))
-  const disclosurePage = page === 'corporate' || page === 'alerts'
   const watchedIssuers = new Set(lookup(prefs.watch).map((row) => row.cik))
-  const selectedSnapshot = page === 'stock' ? cached?.snapshot ?? snapshot : snapshot
+  const selectedSnapshot = cached?.snapshot ?? snapshot
   const display = selectedSnapshot?.filings.filter((row) => {
-    const issuer = issuerInstrument(row.symbol)?.cik
+    const security = issuerInstrument(row.symbol)
+    const issuer = security?.cik
     if (page === 'stock') return issuer === cik
+    if (disclosurePage && ((tickerCik !== null && tickerCik !== issuer)
+      || (filingSector && filingSector !== security?.sector))) return false
     if ((page === 'watchlist' || (disclosurePage && watchOnly)) && (issuer == null || !watchedIssuers.has(issuer))) return false
     return !disclosurePage || !filingType || row.form.replace(/\/A$/, '') === filingType
   }) ?? []
   const statuses = issuerIndex ? [...issuerIndex.values()].map((record) => record.status)
-    : legacySymbols.map((ticker) => snapshot?.issuers[ticker])
+    : Object.values(snapshot?.issuers ?? {})
   const successes = statuses.flatMap((status) => status?.latest_success ? [status.latest_success] : [])
   const lastSuccess = successes.sort((a, b) => Date.parse(b) - Date.parse(a))[0]
-  const stale = failed || statuses.some((status) => !currentStatus(status, statuses.length))
+  const stale = failed || indexFailed || statuses.some((status) => !currentStatus(status, statuses.length))
   const title = page === 'stock' ? briefName(instrument) : pages.find(([name]) => name === page)?.[1]
   const monitoredRows = issuerIndex ? [...issuerIndex.values()].flatMap((issuer) => issuerInstrument(issuer.symbol) ?? [])
-    : legacyInstruments
+    : [...new Map([...legacyInstruments, ...Object.keys(snapshot?.issuers ?? {}).flatMap((ticker) => issuerInstrument(ticker) ?? [])]
+      .map((row) => [row.cik, row])).values()]
+  const monitoredCiks = new Set(monitoredRows.map((row) => row.cik))
+  const tickerOptions = registry.rows.filter((row) => monitoredCiks.has(row.cik)).sort(
+    (left, right) => left.ticker.localeCompare(right.ticker),
+  )
+  const sectors = [...new Set(monitoredRows.flatMap((row) => row.sector ?? []))].sort()
+  const knownCount = issuerIndex?.size ?? 0
+  const coverageCount = statuses.filter((status) => currentStatus(status, statuses.length)).length
   const legacyMonitored = cik !== null && Object.values(legacy).some((value) => value === cik)
-  const monitored = Boolean(entry) || legacyMonitored
-  const stockStatus = entry ? entry.status : legacySymbols
-    .map((ticker) => legacy[ticker] === cik ? snapshot?.issuers[ticker] : undefined).find(Boolean)
-  const shardUnavailable = partitionFailed?.cik === cik && partitionFailed.generation === refresh
+  const monitored = Boolean(entry) || legacyMonitored || (cik !== null && monitoredCiks.has(cik))
+  const stockStatus = entry ? entry.status : Object.entries(snapshot?.issuers ?? {})
+    .find(([ticker]) => issuerInstrument(ticker)?.cik === cik)?.[1]
+  const shardUnavailable = partitionFailed?.cik === partitionCik && partitionFailed.generation === refresh
   const filings = (limit = 24) => {
     if (!selectedSnapshot) return <Empty>{failed
       ? 'No SEC snapshot available. Scheduled collection has not published a feed here.' : 'Loading SEC disclosures…'}</Empty>
@@ -430,7 +465,10 @@ export function OperationalApp() {
         <Panel title="Market categories" action={<a href="#/explore">Explore markets</a>}>
           <Widget kind="overview" instrument={instrument} enabled={prefs.widgets} />
         </Panel>
-        <Panel title="Monitored securities" action={<a href="#/settings">SEC freshness</a>}>
+        <Panel title="SEC monitoring" action={<a href="#/settings">Issuer status</a>}>
+          <p>{knownCount ? `${knownCount} companies monitored · ${coverageCount} current`
+            : 'Monitored company count unavailable'}. {registry.rows.length} searchable chart instruments.</p>
+          <CollectionCadence count={knownCount} />
           <InstrumentLinks rows={monitoredRows.slice(0, 6)} />
         </Panel>
         {!!prefs.recent.length && <Panel title="Recently viewed"><InstrumentLinks rows={lookup(prefs.recent)} /></Panel>}
@@ -440,11 +478,22 @@ export function OperationalApp() {
       {disclosurePage && <Panel title={page === 'alerts' ? 'Disclosure alerts' : 'SEC EDGAR filings'}
         action={<div className="disclosure-filters">
           <label className="filter-choice"><input type="checkbox" checked={watchOnly} onChange={(event) => { setWatchOnly(event.target.checked); setFilingPage(1) }} /> Watchlist only</label>
+          <label className="filter-choice">Ticker <select value={filingTicker} onChange={(event) => { setFilingTicker(event.target.value); setFilingPage(1) }}>
+            <option value="">All monitored tickers</option>
+            {tickerOptions.map((row) => <option value={row.id} key={row.id}>{row.ticker}</option>)}
+          </select></label>
+          <label className="filter-choice">Sector <select value={filingSector} onChange={(event) => { setFilingSector(event.target.value); setFilingPage(1) }}>
+            <option value="">All sectors</option>
+            {sectors.map((sector) => <option key={sector}>{sector}</option>)}
+          </select></label>
           <label className="filter-choice">Filing type <select value={filingType} onChange={(event) => { setFilingType(event.target.value); setFilingPage(1) }}>
             <option value="">All forms</option>
             {Object.entries(forms).map(([form, title]) => <option value={form} key={form}>{form} · {title}</option>)}
           </select></label>
         </div>}>
+        {knownCount > 0 && <p>{knownCount} SEC-monitored companies</p>}
+        <p>{cached ? 'Retained issuer history.' : 'Recent disclosures across monitored companies.'}
+          {shardUnavailable && ' Issuer history is unavailable. Showing the most recent data already loaded.'}</p>
         {filings()}
       </Panel>}
       {page === 'stock' && <>
@@ -463,8 +512,7 @@ export function OperationalApp() {
         </div>
         <Panel title={`${instrument.ticker} chart`}><Widget kind="chart" instrument={instrument} enabled={prefs.widgets} /></Panel>
         {monitored && <Panel title="Company disclosures">
-          <p role="status">{currentStatus(stockStatus, statuses.length) ? 'SEC issuer current'
-            : stockStatus?.latest_success ? 'SEC issuer stale or degraded' : 'SEC issuer freshness unknown'}
+          <p role="status">Issuer status · {issuerHealth(stockStatus, statuses.length)}
           {stockStatus?.latest_success && <> · Last success {dateTime(stockStatus.latest_success)}</>}</p>
           {shardUnavailable && <p role="status">Issuer history unavailable. Showing previously loaded filings where available.</p>}
           {filings()}
@@ -482,11 +530,20 @@ export function OperationalApp() {
           <p>Watchlists, read status and chart preferences are saved in this browser.</p>
         </Panel>
         <Panel title="Data freshness" action={<button onClick={() => setRefresh(refresh + 1)}>Refresh snapshot</button>}>
-          <dl className="operation-health">{(issuerIndex ? [...issuerIndex.values()].map((entry) => [entry.symbol, entry.status] as const)
-            : legacySymbols.map((ticker) => [ticker, snapshot?.issuers[ticker]] as const)).map(([ticker, status]) =>
-            <div key={ticker}><dt>{ticker}</dt><dd>{status?.latest_success ? dateTime(status.latest_success)
-              + (currentStatus(status, statuses.length) ? '' : ' · stale or degraded') : 'No successful check'}</dd></div>)}</dl>
-          <p>SEC refreshes are scheduled about every 30 minutes on weekdays. GitHub can delay or skip a run.</p>
+          <p>{knownCount ? `${knownCount} companies monitored · ${coverageCount} current` : 'Monitored company count unavailable'}</p>
+          {indexFailed && <p role="status">Issuer index unavailable. Showing the most recently loaded coverage.</p>}
+          <dl className="operational-issuer-health">{monitoredRows.map((row) => {
+            const company = row.cik === null ? undefined : issuerIndex?.get(row.cik)
+            const status = company ? company.status : snapshot?.issuers[row.ticker.replace('.', '-')]
+            return <div key={row.id}>
+              <dt><a href={instrumentUrl(row)}>{row.ticker}</a> · {row.name}</dt>
+              <dd>{issuerHealth(status, statuses.length)}</dd>
+              <dd>{status?.latest_success
+                ? <>Last success <time dateTime={status.latest_success}>{dateTime(status.latest_success)}</time></>
+                : 'No successful refresh'}</dd>
+            </div>
+          })}</dl>
+          <CollectionCadence count={knownCount} />
         </Panel>
         <Panel title="Price and volume scanner"><Empty>Unavailable pending a licensed market-data source for automated alerts.</Empty></Panel>
       </>}
